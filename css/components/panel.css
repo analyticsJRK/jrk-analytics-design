@@ -111,6 +111,22 @@
   display: none;
 }
 
+/* A SECOND LEVEL INSIDE A PANE — one tab per set of the same kind of thing (a page's notes
+   threads: Property, then each contract). It is the same segmented control as the panel's own
+   tabs, one size down and under them, so the two levels read as one widget at two depths:
+
+     <div class="jrk-tabs jrk-tabs--pills jrk-panel__subtabs" role="tablist" aria-label="Sets of notes">
+       <button class="jrk-tab" role="tab" aria-selected="true">Property <span class="jrk-tab__count">3</span></button>
+       …
+     </div>
+
+   Render it only with two sets or more; one set is the pane itself. The rule beneath separates
+   the choice from the thread it opens, which otherwise starts flush under the well. */
+.jrk-panel__subtabs {
+  max-width: 100%;
+  margin-block-end: var(--jrk-space-3);
+}
+
 .jrk-panel__foot {
   flex-shrink: 0;
   padding: var(--jrk-space-2) var(--jrk-space-3);

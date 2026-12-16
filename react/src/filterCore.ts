@@ -11,18 +11,33 @@
  *   number  a min and a max (money, counts, percentages)
  *   date    a from and a to
  *   text    "contains" (a name, a unit, an id — a column where nearly every value differs)
+ *   facets  conditions by category, for a column that declares its items (TableKit's `facets`):
+ *           "Status is Expired", "Spend is at least 40% over expected". A row passes when it
+ *           meets ANY condition. Upstreamed 2026-12-16 (portal, Trash Tracker's Flags, 2026-11-25).
  *
  * A cell is read three ways (text, number, date) once, and every rule below tests that reading.
  * That is what lets one rule serve a data row and a rendered cell alike. */
 
-export type FilterKind = 'values' | 'tags' | 'text' | 'date' | 'number';
+export type FilterKind = 'values' | 'tags' | 'text' | 'date' | 'number' | 'facets';
+
+/** One item of a facet column: its category, its value, and a figure a condition can bound. */
+export interface Facet { cat: string; value: string; num?: number | null }
+/** A condition: a category, one of its values ('' = any) and a lowest figure ('' = none). */
+export interface FacetRule { cat: string; value: string; min: string }
+/** What a category offers: its values and, when its items carry a figure, the words for it. */
+export interface FacetCat { cat: string; values: string[]; numLabel?: string }
+/** A facet category as the filter offers it: its values with their counts, the rows holding any. */
+export interface FacetOption { cat: string; n: number; numLabel?: string; values: { v: string; n: number }[] }
+/** The category that matches a row with no items at all. */
+export const FACET_NONE = 'None';
 
 export type FilterState =
   | { kind: 'values'; selected: string[] }
   | { kind: 'tags'; selected: string[] }
   | { kind: 'text'; q: string }
   | { kind: 'date'; from: string; to: string }
-  | { kind: 'number'; min: string; max: string };
+  | { kind: 'number'; min: string; max: string }
+  | { kind: 'facets'; rules: FacetRule[] };
 
 export type Filters = Record<string, FilterState>;
 
@@ -34,8 +49,16 @@ export interface CellValue {
   date: string | null;
 }
 
-/** The text of an empty cell. Lists as "(Blank)" in a checklist and always sorts last. */
+/** The text of an empty cell. Lists as `BLANK_LABEL` in a checklist and always sorts last. */
 export const BLANK = '';
+/** How a blank cell lists: the dash the table shows, so the checklist and the cells read alike. */
+export const BLANK_LABEL = '— (Blank)';
+
+/** A checklist search: "-", "—" or "blank" finds the blank entry, as the cell shows a dash. */
+export function matchesOption(label: string, v: string, needle: string): boolean {
+  if (!needle) return true;
+  return (v === BLANK && isBlankText(needle)) || label.toLowerCase().includes(needle);
+}
 
 /* Min and max stay STRINGS in the state, as typed. A half-typed "-" or "1." is a valid moment in
    an input and must survive a re-render; it is read as a bound only here, and an unreadable one
@@ -47,12 +70,14 @@ const bound = (s: string) => (s.trim() === '' || Number.isNaN(Number(s)) ? null 
 export function isActive(f: FilterState | undefined): f is FilterState {
   if (!f) return false;
   if (f.kind === 'values' || f.kind === 'tags') return true;
+  if (f.kind === 'facets') return f.rules.some((r) => r.cat);
   if (f.kind === 'text') return f.q.trim() !== '';
   if (f.kind === 'date') return Boolean(f.from || f.to);
   return bound(f.min) !== null || bound(f.max) !== null;
 }
 
 export function passes(f: FilterState, v: CellValue): boolean {
+  if (f.kind === 'facets') return true; // tested on the row's items, by `passesFacets`
   if (f.kind === 'values') return f.selected.includes(v.text);
   if (f.kind === 'tags') return listItems(v.text).some((t) => f.selected.includes(t));
   if (f.kind === 'text') return v.text.toLowerCase().includes(f.q.trim().toLowerCase());
@@ -62,6 +87,19 @@ export function passes(f: FilterState, v: CellValue): boolean {
   const lo = bound(f.min);
   const hi = bound(f.max);
   return (lo === null || v.num >= lo) && (hi === null || v.num <= hi);
+}
+
+/** A row's items against the conditions: it passes when it meets any of them. */
+export function passesFacets(f: FilterState, items: Facet[]): boolean {
+  if (f.kind !== 'facets') return true;
+  const rules = f.rules.filter((r) => r.cat);
+  if (!rules.length) return true;
+  return rules.some((r) => {
+    if (r.cat === FACET_NONE) return !items.length;
+    const lo = bound(r.min);
+    return items.some((it) => it.cat === r.cat && (!r.value || it.value === r.value)
+      && (lo === null || (it.num != null && it.num >= lo)));
+  });
 }
 
 /** Not a value: blank, a dash, n/a. Sorts last and lists as (Blank). */
@@ -173,7 +211,7 @@ export function valueOptions(all: string[], counted: string[], order?: string[],
   return [...n.keys()]
     .sort((a, b) => Number(a === BLANK) - Number(b === BLANK) || rank(a) - rank(b)
       || a.localeCompare(b, undefined, { numeric: true }))
-    .map((v) => ({ v, label: v === BLANK ? '(Blank)' : (show?.(v) ?? v), n: n.get(v) ?? 0 }));
+    .map((v) => ({ v, label: v === BLANK ? BLANK_LABEL : (show?.(v) ?? v), n: n.get(v) ?? 0 }));
 }
 
 /** The checklist of a list column: each item once, counted over the passing rows holding it. */
@@ -184,6 +222,14 @@ export function tagOptions(all: string[], counted: string[]): ValueOption[] {
 /* ---- serialised: one string per filter, for an address or a saved view ---------------------- */
 
 const SEP = '\u001f';
+/* The blank value in a string. Written as itself it is an empty string, so a list holding only it
+   ("v:") read back as an empty list: ticking (Blank) alone showed nothing, and unticking it alone
+   hid nothing. Fixed in the portal 2026-11-30. */
+const BLANK_MARK = '\u001e';
+/** Between the parts of one facet condition. */
+const FIELD = '\u001d';
+const writeList = (vs: string[]) => vs.map((v) => (v === BLANK ? BLANK_MARK : v)).join(SEP);
+const readList = (body: string) => (body === '' ? [] : body.split(SEP).map((v) => (v === BLANK_MARK ? BLANK : v)));
 
 /** One filter as one string. With `universe` (every value the checklist offers), a checklist that
  *  leaves out fewer than it keeps is written as what it leaves out, so unticking one value of
@@ -192,10 +238,13 @@ export function encodeFilter(f: FilterState, universe?: string[]): string {
   if ((f.kind === 'values' || f.kind === 'tags') && universe) {
     const keep = new Set(f.selected);
     const out = [...new Set(universe)].filter((v) => !keep.has(v));
-    if (out.length < f.selected.length) return `${f.kind === 'values' ? 'x' : 'y'}:${out.join(SEP)}`;
+    if (out.length < f.selected.length) return `${f.kind === 'values' ? 'x' : 'y'}:${writeList(out)}`;
   }
-  if (f.kind === 'values') return `v:${f.selected.join(SEP)}`;
-  if (f.kind === 'tags') return `g:${f.selected.join(SEP)}`;
+  if (f.kind === 'values') return `v:${writeList(f.selected)}`;
+  if (f.kind === 'tags') return `g:${writeList(f.selected)}`;
+  if (f.kind === 'facets') {
+    return `r:${f.rules.filter((r) => r.cat).map((r) => [r.cat, r.value, r.min].join(FIELD)).join(SEP)}`;
+  }
   if (f.kind === 'text') return `t:${f.q}`;
   if (f.kind === 'date') return `d:${f.from}..${f.to}`;
   return `n:${f.min}..${f.max}`;
@@ -206,10 +255,17 @@ export function encodeFilter(f: FilterState, universe?: string[]): string {
  *  number, the value for a checklist, the needle for text — so a link written by an older filter
  *  row still opens filtered the same way. */
 export function decodeFilter(s: string, kind: FilterKind, universe?: string[]): FilterState | undefined {
-  const m = /^([vgxytdn]):([\s\S]*)$/.exec(s);
+  const m = /^([vgxytdnr]):([\s\S]*)$/.exec(s);
   if (m) {
     const body = m[2];
-    const list = body === '' ? [] : body.split(SEP);
+    if (m[1] === 'r') {
+      const rules = body.split(SEP).filter(Boolean).map((x) => {
+        const [cat = '', value = '', min = ''] = x.split(FIELD);
+        return { cat, value, min };
+      });
+      return rules.length ? { kind: 'facets', rules } : undefined;
+    }
+    const list = readList(body);
     if (m[1] === 'v') return { kind: 'values', selected: list };
     if (m[1] === 'g') return { kind: 'tags', selected: list };
     if (m[1] === 'x' || m[1] === 'y') {
@@ -233,5 +289,6 @@ export function decodeFilter(s: string, kind: FilterKind, universe?: string[]): 
     return { kind: 'number', min: t, max: t };
   }
   if (kind === 'values' || kind === 'tags') return { kind, selected: [s] };
+  if (kind === 'facets') return undefined;
   return { kind: 'text', q: s };
 }

@@ -172,6 +172,60 @@ thead th.jrk-th--filter.jrk-th--filter {
   gap: var(--jrk-space-2);
 }
 
+/* ---------- conditions by category (kind="facets") ----------
+   A facet column (TableKit's `facets`) lists items by category — Trash Tracker's Flags hold a
+   Status and a Spend item — so its filter is a list of conditions, any of which passes a row.
+   Wider than the checklist panel: each condition is two selects and a figure. Upstreamed from
+   the portal 2026-12-16 (`.tf-facet*`, 2026-11-25). */
+
+.jrk-menu.jrk-filter.jrk-filter--facets {
+  inline-size: min(320px, calc(100vw - var(--jrk-space-4)));
+}
+
+.jrk-filter__facets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jrk-space-3);
+}
+
+.jrk-filter__facet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jrk-space-2);
+}
+
+.jrk-filter__facet .jrk-select {
+  inline-size: 100%;
+}
+
+.jrk-filter__facet + .jrk-filter__facet {
+  padding-block-start: var(--jrk-space-2);
+  border-block-start: 1px solid var(--jrk-border-default);
+}
+
+.jrk-filter__or {
+  color: var(--jrk-text-muted);
+  font-size: var(--jrk-text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.jrk-filter__num {
+  display: grid;
+  grid-template-columns: auto 6rem 1fr;
+  align-items: center;
+  gap: var(--jrk-space-2);
+}
+
+.jrk-filter__num .jrk-input {
+  inline-size: 100%;
+}
+
+.jrk-filter__facet > .jrk-btn,
+.jrk-filter__add {
+  align-self: flex-start;
+}
+
 /* ---------- print ---------- */
 
 @media print {

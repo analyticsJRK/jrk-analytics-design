@@ -6,10 +6,10 @@ import { Menu, MenuItem } from './Menu';
 import { ColumnFilter } from './ColumnFilter';
 import { usd } from './money';
 import {
-  decodeFilter, encodeFilter, inferKind, listItems, parseDate, parseNumber, passes, readCell, tagOptions,
-  valueOptions,
+  decodeFilter, encodeFilter, FACET_NONE, inferKind, listItems, parseDate, parseNumber, passes, passesFacets, readCell,
+  tagOptions, valueOptions,
 } from './filterCore';
-import type { CellValue, FilterKind, FilterState } from './filterCore';
+import type { CellValue, Facet, FacetCat, FacetOption, FilterKind, FilterState } from './filterCore';
 
 /* The full data table: every behaviour a working list needs, from rows of data and a column list.
  * Upstreamed from the portal (components/TableKit.tsx), where some eighteen modules render their
@@ -23,13 +23,21 @@ import type { CellValue, FilterKind, FilterState } from './filterCore';
  *                fits the column (<ColumnFilter>): a checklist with counts, min/max, a date range,
  *                or "contains".
  *   Count        "Showing 12 of 35"; Clear filters resets the search and every funnel.
- *   Totals       a column marked `total: 'sum'` gets a footer that FOLLOWS the filter.
+ *   Totals       a column marked `total: 'sum'` gets a footer that FOLLOWS the filter; or `footer`, a
+ *                fixed row the page works out itself (a workbook's average over every record).
  *   Export       CSV, built in; Excel through `onExport`, handed exactly what is on screen — the same
  *                filters, sort, columns and row numbers, figures as rounded numbers, dates as dates.
  *   Empty        "No rows match these filters" with a Clear button, never confused with no data.
  *   Groups       optional collapsible column groups; a collapsed group keeps one summary column.
  *   Rows open    optional child rows in the table's own columns and a full-width detail, both of
  *                which slide (table.css "rows that open").
+ *   Folding      optional (`collapsible`, `startClosed`): the title is a button that folds the whole
+ *                table to its title bar and row count.
+ *   Facets       a column of items by category (`facets`) filters by conditions ("Status is Expired",
+ *                "Spend at least 40% over expected") in place of a checklist.
+ *
+ * The last three, `exportButton` and the centred heading (tablekit.css) were upstreamed from the
+ * portal 2026-12-16; the portal shipped them between 2026-11-25 and 2026-12-15.
  *
  * THE VIEW (sort, search, filters, collapsed groups) IS PLAIN DATA, so it can live anywhere. Left
  * alone, the table holds it. Given `view` + `onViewChange` it is controlled — that is how a consumer
@@ -228,6 +236,12 @@ export interface TableKitColumn<T> {
   /** The filter this column gets. Defaults from its type: a checklist for `cat`, min/max for a
    *  figure, a range for a date, and for text whatever `inferKind` reads from the values. */
   filterKind?: FilterKind;
+  /** A column of items by category (Trash Tracker's Flags hold a Status and a Spend item): its filter
+   *  offers conditions by category in place of a checklist. A row passes on ANY condition. */
+  facets?: (row: T) => Facet[];
+  /** The categories, in order, each with its values and — when its items carry a figure — the words
+   *  for it ("% over expected"). Categories found in the rows but not declared follow, then None. */
+  facetCats?: FacetCat[];
   sort?: false;
   /** Kept out of the export (an actions column, a chip with no meaning in a spreadsheet). */
   noExport?: boolean;
@@ -335,6 +349,18 @@ export interface TableKitProps<T> {
   onExport?: (kind: 'xlsx', data: TableKitExport) => void | Promise<void>;
   /** False hides the export menu. */
   exportable?: boolean;
+  /** Draw Export as a tinted `--primary` button rather than a ghost one, for a screen where the
+   *  export is the point and a ghost control beside the search box is missed. */
+  exportButton?: boolean;
+  /** The title becomes a button that folds the table to its title bar and row count (needs `title`). */
+  collapsible?: boolean;
+  /** With `collapsible`: start folded. */
+  startClosed?: boolean;
+  /** A fixed footer row: column key -> what it shows (the lead column's entry is its label). For a
+   *  figure the page works out over the whole set — a workbook's Total row that averages every
+   *  record, not the rows on screen. It does NOT follow the filter and is not exported. Takes the
+   *  place of the `total: 'sum'` footer. */
+  footer?: Record<string, ReactNode>;
   /** Numbers, dates and counts. Money stays dollars in every locale. */
   locale?: string;
   className?: string;
@@ -356,6 +382,36 @@ function slideMs(el: Element | null): number {
   const raw = getComputedStyle(el).getPropertyValue('--jrk-duration-base').trim();
   const m = /^([\d.]+)(ms|s)$/.exec(raw);
   return m ? Number(m[1]) * (m[2] === 's' ? 1000 : 1) : 200;
+}
+
+/** A facet column's categories as its filter offers them, counted over `rows` (those passing the
+ *  other filters): the declared categories first, in order, then any other found, then None. */
+function facetOptions<T>(c: TableKitColumn<T>, rows: T[]): FacetOption[] {
+  const byCat = new Map<string, { rows: number; values: Map<string, number> }>();
+  let none = 0;
+  for (const r of rows) {
+    const items = c.facets?.(r) ?? [];
+    if (!items.length) none += 1;
+    const seenCat = new Set<string>();
+    const seenVal = new Set<string>();
+    for (const it of items) {
+      const e = byCat.get(it.cat) ?? { rows: 0, values: new Map<string, number>() };
+      byCat.set(it.cat, e);
+      if (!seenCat.has(it.cat)) { seenCat.add(it.cat); e.rows += 1; }
+      const vk = `${it.cat}|${it.value}`;
+      if (!seenVal.has(vk)) { seenVal.add(vk); e.values.set(it.value, (e.values.get(it.value) ?? 0) + 1); }
+    }
+  }
+  const declared = c.facetCats ?? [];
+  const cats = [...declared.map((d) => d.cat), ...[...byCat.keys()].filter((k) => !declared.some((d) => d.cat === k))];
+  const out: FacetOption[] = cats.map((cat) => {
+    const d = declared.find((x) => x.cat === cat);
+    const e = byCat.get(cat);
+    const vals = [...(d?.values ?? []), ...[...(e?.values.keys() ?? [])].filter((v) => !d?.values.includes(v))];
+    return { cat, n: e?.rows ?? 0, numLabel: d?.numLabel, values: vals.map((v) => ({ v, n: e?.values.get(v) ?? 0 })) };
+  });
+  out.push({ cat: FACET_NONE, n: none, values: [] });
+  return out;
 }
 
 function Slide({ children }: { children: ReactNode }) {
@@ -433,7 +489,7 @@ export function TableKit<T>(props: TableKitProps<T>) {
   const kindOf = useMemo(() => {
     const m = new Map<string, FilterKind>();
     for (const c of columns) {
-      m.set(c.key, c.filterKind ?? (c.type === 'cat' ? 'values'
+      m.set(c.key, c.facets ? 'facets' : c.filterKind ?? (c.type === 'cat' ? 'values'
         : numeric(c.type) ? 'number'
           : c.type === 'date' ? 'date'
             : inferKind(rows.map((r) => readCell(text(c, r))))));
@@ -474,7 +530,7 @@ export function TableKit<T>(props: TableKitProps<T>) {
       return f ? [[c, f] as const] : [];
     });
     return (r: T) => (!needle || columns.some((c) => text(c, r).toLowerCase().includes(needle)))
-      && on.every(([c, f]) => passes(f, cellOf(c, r)));
+      && on.every(([c, f]) => (f.kind === 'facets' ? passesFacets(f, c.facets?.(r) ?? []) : passes(f, cellOf(c, r))));
   }, [q, columns, filterOf, text, cellOf]);
 
   const view = useMemo(() => {
@@ -516,6 +572,9 @@ export function TableKit<T>(props: TableKitProps<T>) {
   const hasTotal = visible.some((c) => c.total === 'sum');
   const [busy, setBusy] = useState<string | null>(null);
   const body = useRef<HTMLTableSectionElement>(null);
+  const foldable = Boolean(props.collapsible && props.title);
+  const [folded, setFolded] = useState(Boolean(foldable && props.startClosed));
+  const scrollId = `tablekit-${id ?? 'table'}-body`;
 
   const titleText = typeof props.title === 'string' ? props.title : undefined;
   const fileName = props.exportName ?? titleText ?? id ?? 'table';
@@ -627,7 +686,24 @@ export function TableKit<T>(props: TableKitProps<T>) {
   return (
     <div className={cx('jrk-tablekit', props.className)} id={id ? `tablekit-${id}` : undefined}>
       <div className="jrk-tablekit__bar">
-        {props.title ? (
+        {foldable ? (
+          <div className="jrk-tablekit__title">
+            <button
+              type="button"
+              className="jrk-tablekit__fold"
+              aria-expanded={!folded}
+              aria-controls={scrollId}
+              title={folded ? 'Show the table' : 'Fold the table'}
+              onClick={() => setFolded((f) => !f)}
+            >
+              <Icon name="chevronRight" className="jrk-tablekit__fold-twist" />
+              <span>
+                {props.title}
+                {props.subtitle ? <small className="jrk-tablekit__subtitle">{props.subtitle}</small> : null}
+              </span>
+            </button>
+          </div>
+        ) : props.title ? (
           <div className="jrk-tablekit__title">
             {props.title}
             {props.subtitle ? <small className="jrk-tablekit__subtitle">{props.subtitle}</small> : null}
@@ -638,6 +714,7 @@ export function TableKit<T>(props: TableKitProps<T>) {
             ? `${n(rows.length)} row${rows.length === 1 ? '' : 's'}`
             : `Showing ${n(view.length)} of ${n(rows.length)}`}
         </span>
+        {folded ? null : <>
         <input
           className="jrk-input jrk-input--sm jrk-tablekit__search"
           type="search"
@@ -652,7 +729,12 @@ export function TableKit<T>(props: TableKitProps<T>) {
           </button>
         ) : null}
         {exportable ? (
-          <Menu label="Export" variant="ghost" size="sm" leadingIcon={<Icon name="download" />}>
+          <Menu
+            label="Export"
+            variant={props.exportButton ? 'primary' : 'ghost'}
+            size="sm"
+            leadingIcon={<Icon name="download" />}
+          >
             {props.onExport ? (
               <MenuItem onSelect={exportXlsx}>
                 Excel workbook <small className="jrk-tablekit__ext">.xlsx</small>
@@ -665,8 +747,10 @@ export function TableKit<T>(props: TableKitProps<T>) {
         ) : null}
         {busy ? <span className="jrk-tablekit__busy" role="status">{busy}</span> : null}
         {props.actions ? <span className="jrk-tablekit__actions">{props.actions}</span> : null}
+        </>}
       </div>
-      <div className="jrk-table-wrap jrk-tablekit__scroll" style={wrapStyle}>
+      {folded ? null : (
+      <div className="jrk-table-wrap jrk-tablekit__scroll" style={wrapStyle} id={scrollId}>
         <table
           ref={tableEl}
           className={cx(
@@ -749,6 +833,7 @@ export function TableKit<T>(props: TableKitProps<T>) {
                           const ds = rows.map((r) => cellOf(c, r).date).filter(Boolean).sort() as string[];
                           return [ds[0] ?? '', ds[ds.length - 1] ?? ''];
                         }}
+                        facets={c.facets ? () => facetOptions(c, rows.filter(passing(c.key))) : undefined}
                       />
                     ) : null}
                   </th>
@@ -848,7 +933,21 @@ export function TableKit<T>(props: TableKitProps<T>) {
               </tr>
             )}
           </tbody>
-          {hasTotal && view.length ? (
+          {props.footer && view.length ? (
+            <tfoot>
+              <tr>
+                <td className="jrk-table__rn" />
+                {visible.map((c, j) => (
+                  <td
+                    key={c.key}
+                    className={cx(j === 0 ? 'jrk-table__lead' : 'jrk-num', 'jrk-table__nowrap')}
+                  >
+                    {props.footer?.[c.key] ?? ''}
+                  </td>
+                ))}
+              </tr>
+            </tfoot>
+          ) : hasTotal && view.length ? (
             <tfoot>
               <tr>
                 <td className="jrk-table__rn" />
@@ -874,6 +973,7 @@ export function TableKit<T>(props: TableKitProps<T>) {
           ) : null}
         </table>
       </div>
+      )}
     </div>
   );
 }

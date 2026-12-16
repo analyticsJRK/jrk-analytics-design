@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TableKit, Badge } from '@jrk/design';
-import type { TableKitColumn } from '@jrk/design';
+import type { TableKitColumn, Facet } from '@jrk/design';
 
 type Property = {
   code: string;
@@ -128,6 +128,53 @@ export const Empty = () => (
       rows={[] as Property[]}
       columns={COLUMNS.slice(0, 4)}
       empty="No open work orders at any property."
+    />
+  </div>
+);
+
+type Contract = { code: string; name: string; vendor: string; monthly: number; flags: Facet[] };
+
+const CONTRACTS: Contract[] = [
+  { code: 'HBP', name: 'Harbor Point', vendor: 'Waste Pro', monthly: 4120, flags: [{ cat: 'Status', value: 'Expired' }, { cat: 'Spend', value: 'Over expected', num: 42 }] },
+  { code: 'BLC', name: 'Bellevue Commons', vendor: 'Republic', monthly: 2890, flags: [] },
+  { code: 'RVF', name: 'Riverside Flats', vendor: 'WM', monthly: 1975, flags: [{ cat: 'Spend', value: 'Over expected', num: 18 }] },
+  { code: 'TEM', name: 'Terra Mar', vendor: 'WM', monthly: 3310, flags: [{ cat: 'Status', value: 'Expiring' }] },
+  { code: 'CKN', name: 'Chase Knolls', vendor: 'Athens', monthly: 3640, flags: [{ cat: 'Status', value: 'No contract' }] },
+  { code: 'MAN', name: 'Manchester Lakes', vendor: 'Republic', monthly: 2210, flags: [] },
+];
+
+const CONTRACT_COLUMNS: TableKitColumn<Contract>[] = [
+  { key: 'name', label: 'Property', sub: (r) => r.code },
+  { key: 'vendor', label: 'Vendor', type: 'cat' },
+  { key: 'monthly', label: 'Monthly', type: 'money' },
+  {
+    key: 'flags',
+    label: 'Flags',
+    get: (r) => r.flags.map((f) => f.value).join(', '),
+    facets: (r) => r.flags,
+    facetCats: [
+      { cat: 'Status', values: ['Expired', 'Expiring', 'No contract'] },
+      { cat: 'Spend', values: ['Over expected'], numLabel: '% over expected' },
+    ],
+  },
+];
+
+/* Folding, a fixed footer and a facet column. The title folds the table; the
+   Flags funnel offers conditions ("Spend is at least 20% over expected") in place
+   of a checklist, and a row passes on any of them. The footer states a figure the
+   rows cannot sum. */
+export const FoldFooterFacets = () => (
+  <div className="jrk-card" style={{ padding: 'var(--jrk-space-4)', maxWidth: 900, minHeight: 420 }}>
+    <TableKit
+      id="contracts"
+      title="Hauler contracts"
+      subtitle="6 properties"
+      collapsible
+      exportButton
+      rows={CONTRACTS}
+      columns={CONTRACT_COLUMNS}
+      rowKey={(r) => r.code}
+      footer={{ name: 'Median', monthly: '$3,100' }}
     />
   </div>
 );

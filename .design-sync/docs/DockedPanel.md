@@ -33,6 +33,9 @@ thread — so it can be read while looking at the numbers.
   than the viewport the way a grid track can. `--jrk-panel-width` is 380px.
 - **Every pane stays mounted**; switching tabs does not discard a half-typed note.
 - **Tabs are the segmented control** (`.jrk-tabs--pills`) with arrow-key movement.
+- **A second level inside a pane** (one tab per set of notes: Property, then each
+  contract) is the same control one level down: `.jrk-tabs.jrk-tabs--pills.jrk-panel__subtabs`
+  with `.jrk-tab` + `.jrk-tab__count`. Render it only with two sets or more.
   One tab renders a heading instead of a one-tab tablist.
 - **Escape closes it**, bound on the document — but not when a dialog or an open
   autocomplete list has already handled the key.

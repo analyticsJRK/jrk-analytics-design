@@ -150,11 +150,28 @@ export {
   encodeFilter,
   decodeFilter,
   BLANK as FILTER_BLANK,
+  BLANK_LABEL as FILTER_BLANK_LABEL,
+  FACET_NONE,
+  matchesOption,
+  passesFacets,
 } from './filterCore';
-export type { FilterKind, FilterState, Filters, CellValue, ValueOption } from './filterCore';
+export type {
+  FilterKind,
+  FilterState,
+  Filters,
+  CellValue,
+  ValueOption,
+  Facet,
+  FacetRule,
+  FacetCat,
+  FacetOption,
+} from './filterCore';
 
 export { Combobox } from './Combobox';
 export type { ComboboxProps, ComboboxOption } from './Combobox';
+
+export { DatePicker, attachDatePicker } from './DatePicker';
+export type { DatePickerProps, DatePickerOptions, DatePickerLabels } from './DatePicker';
 
 export { TableSearch, SearchCount, useTableSearch } from './TableSearch';
 export type { TableSearchProps, SearchCountProps, SearchFields } from './TableSearch';
