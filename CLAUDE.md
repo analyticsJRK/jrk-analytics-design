@@ -459,13 +459,13 @@ naive check fires on every correct column.
 **`.jrk-org__group` is the one channel left when colour is already spent.** Every
 tile in a column is one hue and that hue names the ROLLUP, so a subdivision inside
 it gets a bracket and a label. **The label is neutral ink, NOT the group hue, and
-that is measured:** a deep fill can be the box's edge (3:1, graphical) and cannot
-be its text (4.5:1) in dark, in all eight slots. Same split the skinned accents
-record, same resolution — the edge takes the hue, the ink takes the ink. Two things
-about the solid tile that look removable and are not: the **1px white hairline**
-stays even though a deep fill bounds itself, because two tiles of the SAME hue
-stacked flush in a column have a **1.00:1** step between them and the hairline is
-the only thing there; and the compact tile **restates** the `aria-current` padding
+that is measured:** a deep fill cannot be its text (4.5:1) in dark, in all eight
+slots. **The box's edge is neutral too since 2026-12-16** (the portal's box; it
+took the deep fill before). Two things about the solid tile that look removable
+and are not: the **1px hairline** (the undeepened MARK since 2026-12-16, white
+before) stays even though a deep fill bounds itself, because two tiles of the SAME
+hue stacked flush in a column have a **1.00:1** step between them and the hairline
+is the only thing there; and the compact tile **restates** the `aria-current` padding
 compensation at 0-4-0, because the full card's rule ties at 0-3-0 and would grow a
 current tile ~8px taller than every peer inside a layout whose whole mechanism is
 that the stack is one width.
@@ -476,11 +476,23 @@ diagram-tool look and costs scanning on a wrapped name. **Both observations stil
 hold; what expired is the premise, not the measurement** — at this density a level
 is thirty cards wide and the comparison runs ACROSS a row, so centred text gives
 every card in it the same optical centre. The scanning cost is real and is paid on
-the name, which is why `--compact` clamps its name to **two lines**: one long
-property name allowed a third sets the height for the eleven tiles beside it.
+the name. `--compact` clamped it to two lines until 2026-12-16; it no longer does
+(the portal's rows let a long name wrap), so a long name now costs its tile height.
 `.jrk-org__group-label` was the one string left start-aligned; since 2026-11-23 it is
 CENTRED too, following the portal's later directed change (one exception to a rule
 that is otherwise consistent reads as an error).
+
+**THE PORTAL'S ORG CHART IS THE LIBRARY DEFAULT (2026-12-16, directed: "the site
+has the preferred org chart style").** Measured equal against the portal's CSS in
+both themes: name `2xl` regular (weight is left for `aria-current`), role / code /
+meta `xs`, `--jrk-org-node` 200px, drop / gutter / tick `space-2 / 1 / 2`, solid
+cards edged in the undeepened mark, a vacant solid card keeps its deep fill and
+white ink under a dashed mark edge, `.jrk-org__group` takes a neutral edge, and
+`--compact` is the portal's state-box row (half the padding, the full card's type,
+no clamp). **`palette` still defaults to `'cycled'`**: the portal passes
+`'generated'`, but generated hues carry no colourblind order. Two skin comments are
+now stale and were left (skin files untouched): midgard's "white 1px border" and
+its "176px".
 
 **UNDER A SKIN ONLY THE TILE AND THE TYPEFACE CHANGE, and most of that is free
 because the org chart takes its radius from TOKENS.** `.jrk-org__card` reaches for
@@ -489,7 +501,7 @@ which reach for `radius.none` directly — so industry and midgard square both w
 no rule written and vitrine rounds both, which is the one place vitrine's radius
 override works without naming the element. On top of that: **midgard** adds its
 engraved bevel and sets the full-size name in `font.display` **mixed case** (a
-tracked-caps name does not fit 176px, and the compact tile is excluded because the
+tracked-caps name does not fit the card, and the compact tile is excluded because the
 display face is titles only); **vitrine** adds the glass catch and no blur (two
 frosted layers read as fog); **industry adds nothing but the squaring**, and its
 `no notch` decision is recorded in the skin file rather than left implicit — an org
