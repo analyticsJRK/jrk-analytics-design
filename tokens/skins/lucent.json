@@ -1,11 +1,12 @@
 {
   "$meta": {
     "name": "Lucent",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "A liquid-glass SKIN: chrome floats over the content as clear, glossy glass — a capsule topbar the page scrolls under, glass overlays, a floating rail — while content stays solid. Generated into dist/jrk-skin-lucent.css by scripts/build-tokens.mjs. Never hand-edit the generated file.",
     "$paletteNote": "THE PALETTE IS THE BASE LIBRARY'S, UNCHANGED. Nothing in `vars` is restated: the Apple neutrals, the blue anchor, the status set and the chart slots are inherited whole, so every figure `npm run validate` prints about them is true under this skin too. validate:skin falls back to the base value for any name a skin does not declare, which is what lets a skin say only what it changes.",
     "$glassNote": "WHAT THIS SKIN ADDS IS A MATERIAL, and the material has a measurable bound. Glass over arbitrary content has no fixed ink ground, so the composite is BOUNDED rather than recorded: glass-filter compresses whatever is behind the pane into a channel band before the tint lands on it, and validate:skin parses the filter, the tint and the sheen and measures every glass ink against BOTH ends of the resulting composite. Vitrine bounded a SCENE and flattened it; this skin bounds CONTENT and keeps roughly a third of it visible — the band is as wide as the weakest glass ink allows and no wider.",
-    "$chromeNote": "CHROME IS GLASS, CONTENT IS SOLID — vitrine's finding, adopted from the start rather than rediscovered. Cards, tables, sheets and charts keep their opaque planes; the glass is the topbar, menus, popovers, the modal and toasts — the surfaces whose job is to sit IN FRONT of what you are reading. The rail floats but is NOT glazed: nothing scrolls behind it, so a blur there blurs a flat page (see css/skins/lucent.css)."
+    "$chromeNote": "CHROME IS GLASS, CONTENT IS SOLID — vitrine's finding, adopted from the start rather than rediscovered. Cards, tables, sheets and charts keep their opaque planes; the glass is the topbar, menus, popovers, the modal and toasts — the surfaces whose job is to sit IN FRONT of what you are reading. The rail floats but is NOT glazed: nothing scrolls behind it, so a blur there blurs a flat page (see css/skins/lucent.css).",
+    "$clearNote": "CLEARER, 2026-12-16 (directed: 'I'm not really seeing the liquid glass part, like the transparency, that we get with the latest Apple design'). Three levers, all measured, no gate lowered. (1) THE INKS ON THE BAR STEP OUT OF THE WAY: text-secondary was what pinned the band (4.65:1 at the old darkest end), so the bar re-points it to glass-text-secondary, a near-black in light and a near-white in dark, and the band widens to what text-primary-strength ink allows: 34% -> 48% of the content's range shows through the bar in light, 20% -> 32% in dark. (2) LESS BLUR: 16px -> 6px on the bar, so what scrolls under it keeps its shapes instead of going to mush; overlays keep 16px because they are read over text. (3) SOMETHING TO SEE AT REST: glass over a flat page IS the flat page, which is why the first version read as a white bar until content scrolled under it. glass-ambient paints two soft blooms on the page (measured against every page ink), and the rail takes a translucent tint over them."
   },
   "stamp": "lucent",
   "label": "Lucent",
@@ -15,49 +16,69 @@
   "skinOnly": {
     "$comment": "The material. Every value here is read by css/skins/lucent.css and every one is measured by validate:skin's glass block — the colours live inside rgba() and filter strings, which no other gate can parse.",
     "glass-filter": {
-      "light": "blur(16px) saturate(1.8) contrast(0.29) brightness(1.55)",
-      "dark": "blur(16px) saturate(1.8) brightness(0.34)",
-      "$note": "THE BOUND, AND THE ORDER IS LOAD-BEARING. saturate() first, because it pushes channels outward and can land anywhere in [0, 1]; only then the clamp. Light: contrast(0.29) lands every channel in [0.355, 0.645] and brightness(1.55) lifts that to [0.550, 1.000] — black content shows as a mid grey, white stays white. Dark: brightness(0.34) lands every channel in [0, 0.34]. Put saturate() AFTER the clamp and the bound is gone; validate:skin resets the band to [0, 1] when it sees that, so the ink checks fail rather than lie."
+      "light": "blur(6px) saturate(2.2) contrast(0.36) brightness(1.47)",
+      "dark": "blur(6px) saturate(2.2) brightness(0.38)",
+      "$note": "THE BOUND FOR THE BAR, AND THE ORDER IS LOAD-BEARING. saturate() first, because it pushes channels outward and can land anywhere in [0, 1]; only then the clamp. Light: contrast(0.36) lands every channel in [0.32, 0.68] and brightness(1.47) lifts that to [0.470, 1.000] — black content shows as a mid grey, white stays white. Dark: brightness(0.38) lands every channel in [0, 0.38]. 6px of blur, not 16: the point of clear glass is that what passes under it keeps its shape. Put saturate() AFTER the clamp and the bound is gone; validate:skin resets the band to [0, 1] when it sees that, so the ink checks fail rather than lie."
+    },
+    "glass-filter-raised": {
+      "light": "blur(16px) saturate(2.2) contrast(0.36) brightness(1.47)",
+      "dark": "blur(16px) saturate(2.2) brightness(0.3)",
+      "$note": "THE BOUND FOR OVERLAYS — menus, popovers, the modal, toasts. The same clamp as the bar in light and a deeper one in dark, under a heavier blur: an overlay is read IN FRONT of the page, usually over text, and 16px is what stops a table's labels reading as a second line of text inside a menu. validate:skin measures overlays against this band when it is declared."
     },
     "glass-tint": {
-      "light": "rgba(255, 255, 255, 0.25)",
-      "dark": "rgba(22, 22, 26, 0.4)",
-      "$note": "CHROME — the topbar. The thinnest tint the inks allow. Light darkest composite #a9a9a9: text-secondary 4.65:1, text-primary 8.93:1. Dark lightest composite (sheen included) #434344: text-secondary 4.79:1, text-primary 8.32:1. Roughly a third of the content's range survives in light and a fifth in dark."
+      "light": "rgba(255, 255, 255, 0.1)",
+      "dark": "rgba(22, 22, 26, 0.15)",
+      "$note": "CHROME — the topbar. The thinnest tint the inks allow, because the tint is what turns glass into frosted plastic. Light darkest composite #858585: text-primary 5.69:1, glass-text-secondary 4.56:1, glass-accent-text 4.54:1. Dark lightest composite (sheen included) #5c5c5d: text-primary 5.62:1, glass-text-secondary 4.56:1, glass-accent-text 4.56:1. 48% of the content's range shows through in light, 32% in dark (34% and 20% before 2026-12-16)."
     },
     "glass-tint-raised": {
-      "light": "rgba(255, 255, 255, 0.6)",
-      "dark": "rgba(30, 30, 34, 0.62)",
-      "$note": "OVERLAYS — menus, popovers, the modal, toasts. Denser than chrome because an overlay's job is to be read IN FRONT of the page, and a menu opened over a chart must not let the chart's labels through as a second line of text. Light darkest #d1d1d1, dark lightest #3a3a3c."
+      "light": "rgba(255, 255, 255, 0.36)",
+      "dark": "rgba(30, 30, 34, 0.3)",
+      "$note": "OVERLAYS. Denser than the bar, and the inks inside an overlay are BASE inks — text-secondary keeps its own value, so a menu keeps its hierarchy. That is what pins this tint: base text-secondary needs the darkest composite at #a9a9a9 in light (4.63:1) and the lightest at #464647 in dark (4.55:1). 34% shows through in light, 21% in dark (18% and 13% before 2026-12-16)."
+    },
+    "glass-tint-rail": {
+      "light": "rgba(255, 255, 255, 0.55)",
+      "dark": "rgba(35, 35, 38, 0.55)",
+      "$note": "THE RAIL, TRANSLUCENT BUT NOT FILTERED. Nothing scrolls behind the rail — only the page's ambient blooms do — so a backdrop-filter would blur a gradient that is already soft, and it would make the rail the containing block for its fixed flyouts (see css/skins/lucent.css). A plain translucent fill shows the blooms through and keeps every ink on BASE values: validate:skin composites it over the bare canvas and over the stacked ambient and measures every rail ink against both. Peeked and on mobile the rail is opaque, because then content does sit behind it."
     },
     "glass-sheen": {
-      "light": "linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.1) 45%, rgba(255, 255, 255, 0) 100%)",
-      "dark": "linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 50%)",
-      "$note": "THE GLOSS, painted as background-image over the tint. In light it only ever lightens, so it can only help dark ink and is as strong as the look wants. In dark it LIGHTENS UNDER LIGHT INK, so it is budgeted: validate:skin folds its strongest stop into the lightest composite. 0.03 is what the dark band had left."
+      "light": "linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0) 100%)",
+      "dark": "linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 50%)",
+      "$note": "THE GLOSS, painted as background-image over the tint. In light it only ever lightens, so it can only help dark ink and is as strong as the look wants. In dark it LIGHTENS UNDER LIGHT INK, so it is budgeted: validate:skin folds its strongest stop into the lightest composite."
+    },
+    "glass-ambient": {
+      "light": "radial-gradient(70% 60% at 0% 0%, rgba(10, 132, 255, 0.045) 0%, rgba(10, 132, 255, 0) 100%), radial-gradient(60% 55% at 100% 0%, rgba(175, 82, 222, 0.025) 0%, rgba(175, 82, 222, 0) 100%)",
+      "dark": "radial-gradient(70% 60% at 0% 0%, rgba(10, 132, 255, 0.2) 0%, rgba(10, 132, 255, 0) 100%), radial-gradient(60% 55% at 100% 0%, rgba(175, 82, 222, 0.1) 0%, rgba(175, 82, 222, 0) 100%)",
+      "$note": "WHAT THE GLASS HAS TO SHOW AT REST. Glass over a flat page is the flat page, so without this the bar reads as a white (or black) band until content scrolls under it, and the rail reads as a card. Two soft blooms — blue from the top left, violet from the top right — painted on the BODY with fixed attachment (the root background, which browsers composite cheaply), under every surface. It sits under PAGE INK, so validate:skin stacks the strongest stop of every layer over surface-canvas, as if the blooms overlapped at full strength, and holds every page ink to it. Light has almost no room: text-muted is 4.95:1 on the bare canvas and the stacked composite #eef2fa leaves it 4.52:1, which is why the light blooms are a whisper. Dark has room: #1e2f55 keeps text-muted at 4.59:1."
     },
     "glass-rim": {
-      "light": "inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.3)",
-      "dark": "inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.07)",
-      "$note": "THE SPECULAR EDGE — the bright catch along the top and the fainter one along the bottom that make a pane read as a lens. ONE PIXEL ONLY, and that is the condition that keeps it out of the ink budget: it is drawn on the pane's own edge, inside the padding, where no glyph ever sits. validate:skin exempts a 1px, unblurred inset and nothing wider."
+      "light": "inset 1px 1px 0 rgba(255, 255, 255, 0.95), inset -1px -1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.35)",
+      "dark": "inset 1px 1px 0 rgba(255, 255, 255, 0.42), inset -1px -1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.08)",
+      "$note": "THE SPECULAR EDGE, LIT FROM THE TOP LEFT. A bright catch along the top and left edges and a fainter one along the bottom and right — the two opposed highlights that make Apple's glass read as a thick lens rather than a tinted sheet — over a faint all-round ring that bounds the pane. ONE PIXEL ONLY, and that is the condition that keeps it out of the ink budget: it is drawn on the pane's own edge, inside the padding, where no glyph ever sits. validate:skin exempts a 1px, unblurred inset and nothing wider."
     },
     "glass-gloss": {
-      "light": "inset 0 1px 0 rgba(255, 255, 255, 0.6)",
-      "dark": "inset 0 1px 0 rgba(255, 255, 255, 0.16)",
+      "light": "inset 0 1px 0 rgba(255, 255, 255, 0.7)",
+      "dark": "inset 0 1px 0 rgba(255, 255, 255, 0.2)",
       "$note": "THE RIM FOR A CONTROL, which is the rim minus its ring. glass-rim's all-round `inset 0 0 0 1px` is what bounds a PANE; on a button it reads as a border, and no button in this library has drawn one since 2026-08-20. So a filled control and the segmented thumb take the TOP CATCH ONLY — gloss, not outline. Not the bottom one either: on a pill the two crescents meet round the ends and close into a ring again, which the first captures showed in both themes (on every dark button, and as a dark-looking edge on the light CTA). Light from above, nothing below. Same 1px rule as the rim, same exemption, same check."
     },
     "glass-lens": {
-      "light": "inset 0 0 14px rgba(255, 255, 255, 0.35)",
+      "light": "inset 0 0 16px rgba(255, 255, 255, 0.5), inset 0 2px 6px rgba(255, 255, 255, 0.55)",
       "dark": "inset 0 14px 18px -16px rgba(0, 0, 0, 0.75), inset 0 -12px 16px -14px rgba(0, 0, 0, 0.5)",
-      "$note": "THE THICKNESS. Wider than a rim, so it reaches toward the ink and must only ever move the ground AWAY from it: a pale glow in light, a dark falloff under the top and bottom edges in dark (the shading under the rim in the reference). validate:skin fails any lens layer whose colour sits on the ink's side of the composite."
+      "$note": "THE THICKNESS — the bright band just inside the edge where a real lens concentrates light. Wider than a rim, so it reaches toward the ink and must only ever move the ground AWAY from it: a pale glow in light, a dark falloff under the top and bottom edges in dark. validate:skin fails any lens layer whose colour sits on the ink's side of the composite."
     },
     "glass-drop": {
       "light": "0 0 0 0.5px rgba(16, 21, 28, 0.08), 0 12px 32px -8px rgba(16, 21, 28, 0.22), 0 2px 8px rgba(16, 21, 28, 0.08)",
       "dark": "0 0 0 0.5px rgba(0, 0, 0, 0.6), 0 14px 40px rgba(0, 0, 0, 0.55)",
       "$note": "THE FLOAT. Outside the pane, so it never sits under ink. In light the 0.5px ring is what bounds a pale pane over a white card — the rim is white-on-white there. In dark the shadow renders next to nothing on #141416 (the base library's shadow.card finding) and the rim is the elevation."
     },
+    "glass-text-secondary": {
+      "light": "#1d1d20",
+      "dark": "#d5d5d8",
+      "$note": "SECONDARY INK ON THE BAR, and the reason the bar can be clear. Base text-secondary (#3c3c43 / #b4b4ba) needs the bar's darkest composite at #a6a6a6 or lighter, which caps show-through at a third; this is the nearest neutral step that clears 4.5:1 on the clearer composite (4.56:1 light, 4.56:1 dark). Re-pointed on the bar ONLY — overlays keep base secondary under a denser tint, so a menu's descriptions keep their hierarchy. Hierarchy on the bar is carried by weight and size, which is how Apple inks vibrant labels on glass."
+    },
     "glass-accent-text": {
-      "light": "#003d7e",
-      "dark": "#72bcff",
-      "$note": "THE ACCENT, STEPPED FOR GLASS. #0069d9 is 2.22:1 on the light darkest composite, so a link or an accent label on a glass pane takes this instead: the anchor's own hue scaled down until it clears 4.5:1 (4.54:1 light), and lifted in dark (base #64b5ff is 4.52:1 there — tangency, so one step up, 4.87:1). Re-pointed onto accent-text and text-link inside glass only; on a card the base accent is untouched."
+      "light": "#001e3d",
+      "dark": "#b1daff",
+      "$note": "THE ACCENT, STEPPED FOR GLASS. #0069d9 is 1.6:1 on the bar's darkest composite, so a link, an accent label or a focus ring on glass takes this instead: the anchor's own hue scaled down until it clears 4.5:1 on the bar (4.54:1 light) and lifted toward white in dark (4.56:1). Overlays use the same value and clear it with room (7.13:1 / 6.44:1). Re-pointed onto accent-text, text-link and focus-ring inside glass only; on a card the base accent is untouched."
     },
     "glass-focus": {
       "light": "0 0 0 1px var(--jrk-focus-offset), 0 0 0 4.5px rgba(0, 105, 217, 0.3)",
