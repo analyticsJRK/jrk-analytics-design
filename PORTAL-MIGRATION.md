@@ -227,7 +227,8 @@ The portal still vendors `62cc8f0`, so this sync brings both upstream passes at 
 
 ### Per app file
 
-- `portfolio/OrgCanvas.tsx` → `OrgCanvas` (rename `--orgzoom`→`--jrk-org-zoom`; class names `.orgcanvas*`→`.jrk-org-canvas*`). Keep `.orgcanvas .jrk-org { --jrk-org-drop… }` app-side if the tight grid is still wanted.
+- `portfolio/OrgCanvas.tsx` → `OrgCanvas` (rename `--orgzoom`→`--jrk-org-zoom`; class names `.orgcanvas*`→`.jrk-org-canvas*`). The tight grid is the library default since 2026-12-16, so `.orgcanvas .jrk-org { --jrk-org-drop… }` can go.
+- **The org chart's LOOK is the library default since 2026-12-16** (name 2xl regular, role/meta xs, 200px, tight grid, mark edge on solid cards, filled vacant cards, neutral state box). So the `.jrk-org__name` / `__role` / `__meta` overrides, `.orgsolid--deep` and `nodeWidth={200}` in the app can go. Measured equal in both themes against `modules.css` for slot, tone, row and vacant cards.
 - `portfolio/OrgChart.tsx` → `<OrgNode draggable dropTarget dropOver onDrop… tone passThrough data-*>`, `<OrgNode column><OrgGroup>` for `StateStack`, `<OrgChart groupSolid palette="generated" dragging>`; the hand-written `<li>`/`Card` and `groupStyle()` can go. Delete `.orgstack/.orgstate*`, `.orgtone--*`, `.orgpass*`, `.orgsolid--deep`, `.orgdrag/.orgdrop*` from `modules.css`.
 - `portfolio/orgPalette.ts` → `generatedGroupColor/generatedGroupStyle/groupTexture`.
 - `portfolio/orgTree.ts assignGroups` → library `assignGroups` (pure; adapt callers) or keep.

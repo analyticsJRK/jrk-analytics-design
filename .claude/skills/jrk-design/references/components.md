@@ -531,7 +531,7 @@ modifier. Branch modifiers: `--stacked`, `--column`, `--rollup`. Root modifiers:
 `.jrk-org--group-fill` and `.jrk-org--group-solid` (see both variants below).
 Elements: `__name`, `__role`, `__code`, `__meta`, `__aside`, plus `__group` /
 `__group-label` / `__group-items` inside a `--column`. Sizing knob:
-`--jrk-org-node` on `.jrk-org` (default 176px); everything else derives from it.
+`--jrk-org-node` on `.jrk-org` (default 200px, the portal's, since 2026-12-16); everything else derives from it.
 **Card text is CENTRED** — `__group-label` is the one exception.
 
 - **It is a nested `<ul>`, not `role="tree"`.** A tree role promises roving
@@ -710,7 +710,8 @@ the ROOT list, and the one the dense portfolio layout uses.
   the tile is a shape without an edge, and the dark half's derivation carries an
   extra 3:1 floor against the dark card for exactly that. Hand-recorded on
   `chart.deep.boundsSelf`, because nothing gates a fill against the fill beneath
-  it. **The 1px white hairline stays anyway**, and not as decoration: two tiles of
+  it. **The 1px hairline stays anyway** (the undeepened mark since 2026-12-16; it
+  was white and read as a halo), and not as decoration: two tiles of
   the SAME hue stacked flush in a `--column` have a **1.00:1** step between them
   and the hairline is the only thing there.
 - **Three ink levels collapse to one**, so name, code and figure separate by size
@@ -779,7 +780,8 @@ after the horizontal default and `--stacked`.
   take the default. A `--column` node with a subtree of its own has no drawn
   hierarchy at all — `<OrgNode>` warns, **exempting `<OrgGroup>`**, because a group
   HAS children and the naive check fires on every correct column.
-- **Only worth its keep with `--compact` tiles.** `column` sets that for its
+- **Only worth its keep with `--compact` tiles** (the portal's row since
+  2026-12-16: half the card's padding, the card's own type). `column` sets that for its
   children via context and it inherits through the group, because the size is a
   property of the LEVEL — one full-size card among eleven tiles is a third taller
   than its neighbours. `compact` on a node overrides in both directions.
@@ -791,34 +793,39 @@ after the horizontal default and `--stacked`.
   can be the box's edge (3:1, graphical) and cannot be its text (4.5:1) in dark, in
   all eight slots — the same split the skinned accents record, same resolution.
   Nothing is lost: the hue is stated on every tile inside, the label carries the
-  one fact nothing else does. It is also the only start-aligned string in the
-  component, because it heads a list rather than belonging to a row.
+  one fact nothing else does. Centred since 2026-11-23. **The box's edge is neutral
+  as well since 2026-12-16** (the portal's box): the tiles already wear the hue.
 - **`__code` is the identifier line, not a second `__role`** — a property code, a
   fund code. Same middle slot; a card takes one or the other. Uppercased and
   tracked in CSS so the value stays copyable, and deliberately NOT monospace: at
-  `text.2xs` a mono face inside 176px starts wrapping a five-character code.
+  `text.2xs` a mono face inside the card starts wrapping a five-character code.
 - **The compact tile restates the `aria-current` padding compensation at 0-4-0.**
   The full card's rule ties at 0-3-0 and would grow a current tile ~8px taller and
   12px wider than every peer, inside a layout whose whole mechanism is that the
   stack is one width. Same 1px-in-1px-out arithmetic, compact values.
-- **The name is clamped to two lines**, which is the other half of the centring
-  decision: one long property name allowed a third sets the height for the eleven
-  tiles beside it. The tail is recovered by the code line, which is the value a
-  reader cites.
+- **The name is NOT clamped (since 2026-12-16).** It was clamped to two lines so
+  one long property name could not set a third line's height for its neighbours;
+  the portal lets it wrap, and the portal's chart is the default now.
 
 **Cards are centre-aligned (2026-08-26), reversing the documented start-aligned
 rule.** That rule's observations still hold — centring is the diagram-tool look and
 costs scanning on a wrapped name — but at this density a level is thirty cards wide
 and the comparison runs ACROSS a row, so a shared optical centre is the axis it
-runs along. The scanning cost is paid on the name and is what the two-line clamp
-answers.
+runs along. The scanning cost is paid on the name.
+
+**The portal's chart is the default (2026-12-16, directed).** Name `2xl` regular,
+role / code / meta `xs`, 200px cards, drop / gutter / tick `space-2 / 1 / 2`, solid
+cards edged in the undeepened mark, a vacant solid card keeps its fill and ink
+under a dashed mark edge, a neutral group box, and the compact tile as the
+portal's row. `palette` still defaults to `'cycled'` (CVD order); pass
+`'generated'` for the portal's hues.
 
 **Under a skin only the tile and the typeface change, and most of it is free.**
 `.jrk-org__card` takes `radius-lg` and `.jrk-org__group` takes `radius-md` — through
 TOKENS, unlike the base library's tiles — so industry and midgard square both and
 vitrine rounds both with no rule written. Then: midgard adds its engraved bevel and
 the display face on the full-size name (mixed case; a tracked-caps name does not
-fit 176px, and the compact tile is out because the display face is titles only),
+fit the card, and the compact tile is out because the display face is titles only),
 vitrine adds the glass catch and no blur, and **industry adds nothing but the
 squaring** — it takes no notch, because an org card is frequently a `--link` and
 `clip-path` clips the focus ring along with the shadow, the filled variant owns

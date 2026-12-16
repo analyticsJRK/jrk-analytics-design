@@ -43,17 +43,25 @@
 
 .jrk-org {
   /* The four numbers that shape the tree. Set --jrk-org-node on the .jrk-org
-     element to widen the cards; the rest follow from it. */
-  --jrk-org-node: 176px;
+     element to widen the cards; the rest follow from it.
+
+     THE PORTAL'S CHART IS THE DEFAULT (directed 2026-12-16: "the site has the
+     preferred org chart style"). 200px and the halved grid below are the
+     values the Analytics site's org chart ships with; they were 176px and
+     space-4 / space-2 / space-4. */
+  --jrk-org-node: 200px;
   /* Half the vertical gap between levels. The parent's drop spends one, the
-     child's stem spends the other, so a level costs 2x this. */
-  --jrk-org-drop: var(--jrk-space-4);
+     child's stem spends the other, so a level costs 2x this. NOT ZERO: the
+     stem and the drop are what the connectors are drawn in, so at zero the
+     chart loses its lines. Halved is the floor that keeps them legible. */
+  --jrk-org-drop: var(--jrk-space-2);
   /* Half the horizontal gap between peers. See the padding note on the node —
      this is padding rather than `gap` for a reason that will not survive a
-     tidy-up. */
-  --jrk-org-gutter: var(--jrk-space-2);
+     tidy-up. Not zero either: two solid fills of one hue meeting edge to edge
+     read as one wide card. */
+  --jrk-org-gutter: var(--jrk-space-1);
   /* How far a stacked branch's tick reaches from its spine to a card. */
-  --jrk-org-tick: var(--jrk-space-4);
+  --jrk-org-tick: var(--jrk-space-2);
 
   /* The four rollup textures live on .jrk-org__node, NOT here — see the note
      there. Putting them on this element is the obvious thing to do and it
@@ -356,13 +364,21 @@
      scanning on a wrapped name — but its premise expired: at this density a
      level is thirty cards wide and the comparison runs ACROSS a row, so centred
      text gives every card in it the same optical centre. The scanning cost is
-     paid on the name, which is why the compact tile clamps it to two lines. */
+     paid on the name. */
   text-align: center;
 }
 
+/* NAME 2xl REGULAR OVER role AND figure AT xs — the portal's ladder, adopted
+   2026-12-16. md / sm / xs (14, 13, 12px) were three sizes so close the name did
+   not lead; on a chart read at 11% zoom and printed at a third, the name is the
+   one line that has to survive. Size carries the hierarchy, so the weight comes
+   OFF: semibold on top of 20px made every card shout. That leaves weight free to
+   mean "this one" — `[aria-current]` still sets semibold, and it is the only
+   channel there that survives greyscale. It is also the only channel left once a
+   solid fill collapses the three inks to one. */
 .jrk-org__name {
-  font-size: var(--jrk-text-md);
-  font-weight: var(--jrk-weight-semibold);
+  font-size: var(--jrk-text-2xl);
+  font-weight: var(--jrk-weight-regular);
   line-height: var(--jrk-leading-snug);
   color: var(--jrk-text-primary);
 }
@@ -371,7 +387,7 @@
    leaf cards equalises to the tallest, so a two-line role sets the height for
    every peer beside it. */
 .jrk-org__role {
-  font-size: var(--jrk-text-sm);
+  font-size: var(--jrk-text-xs);
   line-height: var(--jrk-leading-snug);
   color: var(--jrk-text-secondary);
 }
@@ -394,7 +410,7 @@
    muted fails on all eight chart tints (3.70-4.10:1), which is why the group-fill
    block below has to restate __meta and does not have to restate this. */
 .jrk-org__code {
-  font-size: var(--jrk-text-sm);
+  font-size: var(--jrk-text-xs);
   line-height: var(--jrk-leading-snug);
   color: var(--jrk-text-secondary);
   /* A code is a key and keys carry digits — "T2-114", "CC 4180". */
@@ -1117,10 +1133,15 @@
  * white. */
 .jrk-org--group-solid .jrk-org__card {
   background: var(--jrk-org-group-solid, var(--jrk-org-group, var(--jrk-surface-default)));
-  /* A 1px hairline in the INK, kept although a deep fill bounds itself (4.54:1
-     light, 3.29:1 dark): two tiles of one hue stacked flush in a column have a
-     1.00:1 step between them and the hairline is the only thing there. */
-  border-color: var(--jrk-org-solid-ink, var(--jrk-border-default));
+  /* A 1px hairline in the UNDEEPENED MARK — the portal's edge, adopted
+     2026-12-16. It was the ink (white), which read as a halo round a deep card.
+     The mark is the same hue one lightness step up from the fill it bounds
+     (about 2:1 against it), so two tiles of one hue stacked in a column still
+     have a line between them, which is why the hairline is kept although a
+     deep fill bounds itself. A rank tone has no mark: it sets
+     `--jrk-org-solid-edge` to its ink. A card with no group keeps the page's
+     hairline; one given only a fill and an ink falls back to the ink. */
+  border-color: var(--jrk-org-solid-edge, var(--jrk-org-group, var(--jrk-org-solid-ink, var(--jrk-border-default))));
 }
 
 /* The keyline is what this variant replaces: a capsule of a hue inside a plane
@@ -1189,24 +1210,28 @@
   background-color: var(--jrk-org-group-solid, var(--jrk-org-group, var(--jrk-accent-wash-hover)));
 }
 
-/* A VACANT SEAT DROPS THE FILL AND KEEPS THE COLOUR ON ITS DASHED EDGE. A dash
-   cannot be read over a saturated plane, and the open seat is the one fact
-   `--vacant` exists to carry; the edge colour still says which rollup it heads.
-   Back on the page plane, so back to the page's three inks. (0,3,0) to beat
-   `--vacant`'s (0,1,0). */
+/* A VACANT SEAT KEEPS THE DEEP FILL AND THE INK, AND SAYS "OPEN" WITH A DASHED
+   EDGE IN THE MARK — the portal's rendering, adopted 2026-12-16. It used to drop
+   the fill and go back to the page's inks; on the portal's chart that left the
+   open seat as the one card in a row of filled siblings that read differently,
+   and a vacant card is still a member of its rollup. The dash sits on the page
+   side of the edge, where the mark clears 3:1, so it still reads. The fill and
+   the ink are stated TOGETHER here: a card with no group gets neither and falls
+   back to the page plane and the page's inks, never white on white. (0,3,0) to
+   beat `--vacant`'s (0,1,0). */
 .jrk-org--group-solid .jrk-org__card--vacant {
-  background: transparent;
-  border-color: var(--jrk-org-group-solid, var(--jrk-org-group, var(--jrk-border-strong)));
+  background: var(--jrk-org-group-solid, var(--jrk-org-group, transparent));
+  border-color: var(--jrk-org-solid-edge, var(--jrk-org-group, var(--jrk-border-strong)));
 }
 
 .jrk-org--group-solid .jrk-org__card--vacant .jrk-org__name {
-  color: var(--jrk-text-secondary);
+  color: var(--jrk-org-solid-ink, var(--jrk-text-secondary));
 }
 
 .jrk-org--group-solid .jrk-org__card--vacant .jrk-org__role,
 .jrk-org--group-solid .jrk-org__card--vacant .jrk-org__code,
 .jrk-org--group-solid .jrk-org__card--vacant .jrk-org__meta {
-  color: var(--jrk-text-muted);
+  color: var(--jrk-org-solid-ink, var(--jrk-text-muted));
 }
 
 /* CONNECTORS AND TOGGLES ARE UNTOUCHED: a group-coloured connector puts four of
@@ -1244,6 +1269,7 @@
   --jrk-org-group: var(--jrk-surface-inverse);
   --jrk-org-group-solid: var(--jrk-surface-inverse);
   --jrk-org-solid-ink: var(--jrk-text-inverse);
+  --jrk-org-solid-edge: var(--jrk-text-inverse);
   --jrk-org-group-texture: initial;
 }
 
@@ -1251,6 +1277,7 @@
   --jrk-org-group: var(--jrk-surface-banner-deep);
   --jrk-org-group-solid: var(--jrk-surface-banner-deep);
   --jrk-org-solid-ink: var(--jrk-text-on-banner-deep);
+  --jrk-org-solid-edge: var(--jrk-text-on-banner-deep);
   --jrk-org-group-texture: initial;
 }
 
@@ -1258,6 +1285,7 @@
   --jrk-org-group: var(--jrk-neutral-600);
   --jrk-org-group-solid: var(--jrk-neutral-600);
   --jrk-org-solid-ink: var(--jrk-neutral-0);
+  --jrk-org-solid-edge: var(--jrk-neutral-0);
   --jrk-org-group-texture: initial;
 }
 
@@ -1300,35 +1328,16 @@
 
 /* ============================== the compact tile ============================== */
 
-/* One rung down in type and padding on every axis, for a column of two hundred.
-   The NAME CLAMPS TO TWO LINES: one long property name allowed a third sets the
-   height for the eleven tiles beside it, which is the raggedness the column
-   exists to remove. The full name stays in the DOM. Radius through a token, so
-   every skin gets the right corner with no rule of its own. */
+/* THE PORTAL'S STATE-BOX ROW, adopted 2026-12-16: the full card's type at half
+   its padding and a smaller corner. It used to step the type down as well (name
+   sm clamped to two lines, meta 2xs); the portal keeps the name at the card's
+   size so a property reads at the same zoom as the manager above it, and lets
+   a long name wrap rather than cut it. What that costs is the even rhythm: a
+   three-line name makes its tile taller than its neighbours. Radius through a
+   token, so every skin gets the right corner with no rule of its own. */
 .jrk-org__card--compact {
-  gap: 0;
-  padding: var(--jrk-space-1) var(--jrk-space-2);
+  padding: var(--jrk-space-1) var(--jrk-space-1_5);
   border-radius: var(--jrk-radius-sm);
-}
-
-.jrk-org__card--compact .jrk-org__name {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  font-size: var(--jrk-text-sm);
-  line-height: 1.25;
-}
-
-.jrk-org__card--compact .jrk-org__role,
-.jrk-org__card--compact .jrk-org__code {
-  font-size: var(--jrk-text-xs);
-}
-
-.jrk-org__card--compact .jrk-org__meta {
-  font-size: var(--jrk-text-2xs);
-  white-space: nowrap;
 }
 
 .jrk-org__card--compact::before {
@@ -1342,20 +1351,20 @@
    current tile grows ~8px taller than every peer inside a layout whose whole
    mechanism is that the stack is one width and one rhythm. */
 .jrk-org--group-solid .jrk-org__card.jrk-org__card--compact[aria-current] {
-  padding: calc(var(--jrk-space-1) - 1px) calc(var(--jrk-space-2) - 1px);
+  padding: calc(var(--jrk-space-1) - 1px) calc(var(--jrk-space-1_5) - 1px);
 }
 
 /* ============================== named groups ============================== */
 
 /* A NAMED SUBDIVISION INSIDE A COLUMN — the states under a regional manager.
- * The box's EDGE takes the rollup's deep fill, inherited from the node above,
- * so it cannot disagree with its parent; a deep fill clears 3:1 against the
- * card as a graphical edge (4.54:1 light, 3.29:1 dark). The LABEL is neutral
- * ink, NOT the hue: as text the same fill fails 4.5:1 in dark on all eight
- * slots. The edge takes the hue and the ink takes the ink. */
+ * A NEUTRAL hairline, the portal's box (adopted 2026-12-16): the rows inside
+ * already wear the rollup's colour, so a hued edge round them restated it and
+ * made each state read as one more card rather than as the frame the cards sit
+ * in. The LABEL is neutral ink too: as text a deep fill fails 4.5:1 in dark on
+ * all eight slots. */
 .jrk-org__group {
   padding: var(--jrk-space-0_5) var(--jrk-space-0_5) 0;
-  border: 1px solid var(--jrk-org-group-solid, var(--jrk-org-group, var(--jrk-border-default)));
+  border: 1px solid var(--jrk-border-default);
   border-radius: var(--jrk-radius-md);
   /* A group must not split across two printed sheets — half a state at the foot
      of one page and half at the head of the next makes the column unreadable. */
