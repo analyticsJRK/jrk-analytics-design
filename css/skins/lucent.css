@@ -2,7 +2,8 @@
  *
  * Liquid glass: the chrome floats over the content as clear, glossy panes — a
  * capsule topbar the page scrolls UNDER, glass menus, popovers, dialogs and
- * toasts, a floating (opaque) rail — and the content itself stays solid.
+ * toasts, a floating see-through rail, two soft colour blooms on the page for the
+ * glass to pick up at rest — and the content itself stays solid.
  *
  * The colour half is tokens/skins/lucent.json, generated into
  * dist/jrk-skin-lucent.css. This file holds NOT ONE colour value: every tint,
@@ -29,16 +30,23 @@
  * (contrast 0.18) that a photograph went to white cardboard, under panes dense
  * enough that very little of it survived. This skin frosts CONTENT: the glass is
  * chrome that sits over the page and the page scrolls beneath it, so what the
- * glass shows is the reader's own charts and tiles going by. The clamp is as
- * loose as the weakest glass ink allows — about a third of the content's range
- * survives in light and a fifth in dark — and the specular rim and the lens
- * shading are what make it read as glass rather than as tinted plastic.
+ * glass shows is the reader's own charts and tiles going by. The bar's clamp is
+ * as loose as the weakest glass ink allows — about half of the content's range
+ * survives in light and a third in dark — under a light 6px blur, so what passes
+ * beneath keeps its shape. The two-sided specular rim and the lens shading are
+ * what make it read as glass rather than as tinted plastic.
  *
- * THE MATERIAL IS FIVE TOKENS AND ONE ORDER:
- *   background-color  glass-tint / glass-tint-raised   the body of the pane
- *   background-image  glass-sheen                      the gloss, top-lit
- *   backdrop-filter   glass-filter                     blur + saturate + THE BOUND
- *   box-shadow        glass-rim, glass-lens, glass-drop  edge, thickness, float
+ * GLASS OVER A FLAT PAGE IS THE FLAT PAGE. That was this skin's first failure on
+ * a real screen: at rest, with nothing scrolled under it, the bar read as a white
+ * band and the rail as a card. glass-ambient paints two soft blooms on the body,
+ * under everything, so every pane has colour to refract before the page moves.
+ *
+ * THE MATERIAL IS THESE TOKENS AND ONE ORDER:
+ *   background-color  glass-tint / -raised / -rail      the body of the pane
+ *   background-image  glass-sheen                       the gloss, top-lit
+ *   backdrop-filter   glass-filter / -raised            blur + saturate + THE BOUND
+ *   box-shadow        glass-rim, glass-lens, glass-drop edge, thickness, float
+ *   body background   glass-ambient                     what the glass shows at rest
  * validate:skin parses all of them and measures every glass ink against both
  * ends of the composite they produce. Change one and the gate re-derives the
  * rest; it does not trust the figures written in the token notes.
@@ -59,7 +67,13 @@
    These are custom properties, so they reach every descendant — an opaque
    control inside the bar (the search field's wash, a white button) inherits
    them too. All four only ever move ink AWAY from a pale fill in light and away
-   from a dark one in dark, so a descendant on its own opaque fill only gains. */
+   from a dark one in dark, so a descendant on its own opaque fill only gains.
+
+   THE BAR RE-POINTS ONE MORE: text-secondary -> glass-text-secondary. The bar is
+   the clearest glass in the skin (see glass-tint), and base secondary would
+   need a band half as wide. An overlay keeps base secondary, because its tint is
+   denser and a menu's hierarchy is worth more there than a bar's caption is.
+   muted follows, since it is re-pointed to secondary on the same element. */
 :root[data-skin='lucent'] .jrk-topbar,
 :root[data-skin='lucent'] .jrk-menu,
 :root[data-skin='lucent'] .jrk-hovercard,
@@ -72,6 +86,29 @@
   --jrk-text-link: var(--jrk-glass-accent-text);
   --jrk-focus-ring: var(--jrk-glass-accent-text);
   --jrk-shadow-focus: var(--jrk-glass-focus);
+}
+
+:root[data-skin='lucent'] .jrk-topbar {
+  --jrk-text-secondary: var(--jrk-glass-text-secondary);
+}
+
+/* ── the page: two blooms for the glass to refract ────────────────────────────
+   On the BODY, which is the root background (html paints none), with fixed
+   attachment: the blooms stay put while the page scrolls, so the glass over them
+   changes only where content passes. `.jrk-app` paints the canvas over the body
+   in base, so it goes transparent here and the canvas colour comes from the body
+   underneath — the same colour, now with the blooms in it.
+
+   The blooms sit under PAGE INK (titles, descriptions, captions outside a tile),
+   so validate:skin stacks the strongest stop of each over surface-canvas and
+   holds every page ink to that composite. Tiles are opaque and never see them. */
+:root[data-skin='lucent'] body {
+  background-image: var(--jrk-glass-ambient);
+  background-attachment: fixed;
+}
+
+:root[data-skin='lucent'] .jrk-app {
+  background-color: transparent;
 }
 
 /* ── the topbar: a glass capsule ──────────────────────────────────────────────
@@ -120,16 +157,28 @@
    jumps when the page starts to move. Desktop only: under 720px the rail is a
    drawer and the bar is the page's whole width of chrome, which base handles.
 
-   Only the IN-SHELL bar floats. `.jrk-topbar--masthead` is a sibling ABOVE the
-   shell, and the rail's offset below it is computed from the bar's height; a
-   floating masthead would need that arithmetic redone. It takes the glass and
-   stays a band. */
+   THE MASTHEAD FLOATS TOO, and it takes the arithmetic with it. It is a sibling
+   ABOVE the shell, and base computes the shell's height and the rail's offset
+   from the bar's height alone; a gap above the bar adds to both. So the three
+   masthead rules in shell.css are restated with the gap in them — the shell's
+   min-height and the rail's top and height, in the rail section below. */
 @media (min-width: 721px) {
   :root[data-skin='lucent'] .jrk-main > .jrk-topbar {
     top: var(--jrk-space-3);
     margin: var(--jrk-space-3) var(--jrk-space-4) 0;
     padding-inline: var(--jrk-space-3);
     border-radius: var(--jrk-radius-full);
+  }
+
+  :root[data-skin='lucent'] .jrk-topbar.jrk-topbar--masthead {
+    top: var(--jrk-space-2);
+    margin: var(--jrk-space-2) var(--jrk-space-3) 0;
+    padding-inline: var(--jrk-space-4);
+    border-radius: var(--jrk-radius-full);
+  }
+
+  :root[data-skin='lucent'] .jrk-topbar--masthead + .jrk-app {
+    min-height: calc(100vh - var(--jrk-topbar-default) - var(--jrk-space-2));
   }
 }
 
@@ -166,22 +215,30 @@
   background: var(--jrk-surface-hover);
 }
 
-/* ── the rail: a floating pane, NOT GLAZED ────────────────────────────────────
-   It floats — inset, rounded, rimmed, dropped — and it is opaque, on base's own
-   surface-default, so every ink on it is exactly what base measures. Two reasons
-   it is not glass, either of which would be enough:
+/* ── the rail: a see-through pane with NO backdrop-filter ─────────────────────
+   It floats — inset, rounded, rimmed, lensed, dropped — on glass-tint-rail, a
+   plain translucent fill, so the page's blooms show through it. It takes no
+   backdrop-filter, and either reason below would be enough:
 
    1. NOTHING SCROLLS BEHIND IT. The rail sits BESIDE the content, so all its
-      backdrop ever holds is the flat page — and a blurred flat page is the flat
-      page. shell.css says the same about base's vibrancy. In dark the clamp
-      then made the rail darker than the page it floats on, for nothing.
-   2. GLAZING IT BREAKS THINGS. backdrop-filter on the rail makes it the
+      backdrop ever holds is the page and its blooms — already soft, so a blur
+      changes nothing anyone could see.
+   2. A FILTER BREAKS THINGS. backdrop-filter on the rail makes it the
       CONTAINING BLOCK for its position: fixed descendants, and the nav flyouts
       are exactly that — pinned inside, then clipped to nothing by the rail's own
       `overflow: hidden`. Moving the filter to a ::before avoids that and then
       fails the other way: anywhere the rail is `position: static` (every framed
       gallery demo), the absolutely-positioned pane escapes to the viewport and
       blurs the WHOLE PAGE. The first build of this skin did both, in that order.
+
+   Because nothing but the page is ever behind it, the rail's ground is known:
+   the tint over the canvas, or over the strongest stacked bloom. validate:skin
+   measures every BASE ink against both, so the rail re-points nothing.
+
+   PEEKED it goes opaque: the panel then lays over the page's content, which is
+   arbitrary, and a fill with no filter has no bound over arbitrary content.
+   Under 720px the rail is a drawer over the page for the same reason, and these
+   rules do not reach it.
 
    The rim goes on the rail itself: an inset shadow is part of the background
    layer and paints under the rows, which is where it belongs. The base inline-end
@@ -194,31 +251,36 @@
     margin-inline-start: var(--jrk-space-3);
     border-radius: var(--jrk-radius-2xl);
     border-inline-end-color: transparent;
-    box-shadow: var(--jrk-glass-rim), var(--jrk-glass-drop);
+    background-color: var(--jrk-glass-tint-rail);
+    box-shadow: var(--jrk-glass-rim), var(--jrk-glass-lens), var(--jrk-glass-drop);
   }
 
-  /* Below a masthead the rail starts under the bar, as base computes it, plus
-     the float's gap on both ends. Restated because the rule above ties base's
-     masthead rule at 0-3-0 and wins on source order. */
+  /* Below a masthead the rail starts under the floating bar — the bar's own gap
+     above it, its height, then the rail's float gap — and gives up both gaps and
+     its own bottom gap from its height. Restated because the rule above ties
+     base's masthead rule at 0-3-0 and wins on source order. */
   :root[data-skin='lucent'] .jrk-topbar--masthead + .jrk-app > .jrk-sidebar {
-    top: calc(var(--jrk-topbar-default) + var(--jrk-space-3));
-    height: calc(100vh - var(--jrk-topbar-default) - 2 * var(--jrk-space-3));
+    top: calc(var(--jrk-topbar-default) + var(--jrk-space-2) + var(--jrk-space-3));
+    height: calc(100vh - var(--jrk-topbar-default) - var(--jrk-space-2) - 2 * var(--jrk-space-3));
   }
 
   /* PEEK keeps its no-reflow contract. Base pulls the open rail's end margin in
      by exactly the width it gained, so the grid track stays at the collapsed
      width while the panel lays over the page. The start margin above is in the
-     track both ways, so the same arithmetic still nets to zero. */
+     track both ways, so the same arithmetic still nets to zero. Opaque, because
+     the panel now covers content (see above). */
   :root[data-skin='lucent'] .jrk-sidebar[data-peek='true'] {
+    background-color: var(--jrk-surface-default);
     box-shadow: var(--jrk-glass-rim), var(--jrk-glass-drop);
   }
 }
 
 /* ── overlays: the DENSER glass ──────────────────────────────────────────────
-   glass-tint-raised rather than the chrome tint. An overlay is read IN FRONT of
-   the page, and a menu opened over a chart must not let the chart's labels
-   through as a second line of text — so it keeps more of its own body (0.6
-   alpha against chrome's 0.25 in light) under the same bound.
+   glass-tint-raised and glass-filter-raised rather than the bar's. An overlay is
+   read IN FRONT of the page, and a menu opened over a chart must not let the
+   chart's labels through as a second line of text — so it keeps more of its own
+   body and takes a heavier blur (16px against the bar's 6px). That is also what
+   lets an overlay keep BASE text-secondary where the bar re-points it.
 
    `.jrk-nav-flyout` is a `.jrk-menu`, so the rail's flyouts are covered here.
    Menus, the column filter and the combobox float in the top layer as popovers,
@@ -251,8 +313,8 @@
   :root[data-skin='lucent'] .jrk-spotlight__callout {
     background-color: var(--jrk-glass-tint-raised);
     background-image: var(--jrk-glass-sheen);
-    -webkit-backdrop-filter: var(--jrk-glass-filter);
-    backdrop-filter: var(--jrk-glass-filter);
+    -webkit-backdrop-filter: var(--jrk-glass-filter-raised);
+    backdrop-filter: var(--jrk-glass-filter-raised);
   }
 }
 
@@ -366,13 +428,21 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+
+  :root[data-skin='lucent'] .jrk-sidebar {
+    background-color: var(--jrk-surface-default);
+  }
 }
 
 /* ── print ───────────────────────────────────────────────────────────────────
    Glass is screen furniture. On paper there is nothing behind a pane to blur,
    and a floating sticky capsule would print once, over the first page's content.
-   Every pane goes opaque and the bar goes back into the flow. */
+   Every pane goes opaque, the blooms go, and the bar goes back into the flow. */
 @media print {
+  :root[data-skin='lucent'] body {
+    background-image: none;
+  }
+
   :root[data-skin='lucent'] .jrk-topbar,
   :root[data-skin='lucent'] .jrk-menu,
   :root[data-skin='lucent'] .jrk-modal {
@@ -383,7 +453,8 @@
     box-shadow: none;
   }
 
-  :root[data-skin='lucent'] .jrk-main > .jrk-topbar {
+  :root[data-skin='lucent'] .jrk-main > .jrk-topbar,
+  :root[data-skin='lucent'] .jrk-topbar.jrk-topbar--masthead {
     position: static;
     margin: 0;
   }

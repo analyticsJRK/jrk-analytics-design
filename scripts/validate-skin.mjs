@@ -344,16 +344,35 @@ for (const file of files) {
     const glassInks = ['text-primary', 'text-secondary', 'glass-accent-text', ...(mutedRepointed ? [] : ['text-muted'])];
     if (mutedRepointed) note('text-muted is re-pointed to text-secondary on glass, so secondary is the weakest ink measured');
 
+    /* The bar may carry its own secondary ink, because it is the clearest glass.
+       Declaring the token is not enough: the stylesheet must re-point
+       text-secondary to it, or the bar keeps base secondary and the checks below
+       would be measuring an ink nothing draws. */
+    const chromeSecondary = have('glass-text-secondary') ? 'glass-text-secondary' : 'text-secondary';
+    if (chromeSecondary === 'glass-text-secondary') {
+      css.includes('--jrk-text-secondary: var(--jrk-glass-text-secondary)')
+        ? pass('glass-text-secondary is re-pointed onto the bar, so the chrome checks measure the ink it draws')
+        : fail('glass-text-secondary is declared but the stylesheet never re-points --jrk-text-secondary to it — the bar would draw base secondary on glass measured for a darker ink');
+    }
+    const inksFor = (label) => (label === 'chrome' ? glassInks.map((i) => (i === 'text-secondary' ? chromeSecondary : i)) : glassInks);
+
     for (const mode of MODES) {
-      const band = filterBand(v('glass-filter', mode));
-      if (band.reset.length) note(`[${mode}] glass-filter: ${band.reset.join(', ')} can move a channel anywhere, so the band is reset to [0, 1] after it — put every such function BEFORE the clamp`);
-      note(`[${mode}] glass-filter leaves the backdrop in [${band.lo.toFixed(3)}, ${band.hi.toFixed(3)}] per channel`);
+      // Overlays may take their own, heavier filter; the bar takes glass-filter.
+      const bands = {};
+      for (const f of ['glass-filter', 'glass-filter-raised']) {
+        if (!have(f)) continue;
+        const band = filterBand(v(f, mode));
+        if (band.reset.length) note(`[${mode}] ${f}: ${band.reset.join(', ')} can move a channel anywhere, so the band is reset to [0, 1] after it — put every such function BEFORE the clamp`);
+        note(`[${mode}] ${f} leaves the backdrop in [${band.lo.toFixed(3)}, ${band.hi.toFixed(3)}] per channel`);
+        bands[f] = band;
+      }
 
       const sheenStops = (String(v('glass-sheen', mode) ?? '').match(/rgba?\([^)]*\)/g) ?? []).map(rgba).filter(Boolean);
       const over = (base, layer) => base.map((c, i) => layer.a * layer.rgb[i] + (1 - layer.a) * c);
 
-      for (const [tintName, label] of [['glass-tint', 'chrome'], ['glass-tint-raised', 'overlay']]) {
+      for (const [tintName, label, filterName] of [['glass-tint', 'chrome', 'glass-filter'], ['glass-tint-raised', 'overlay', bands['glass-filter-raised'] ? 'glass-filter-raised' : 'glass-filter']]) {
         if (!have(tintName)) continue;
+        const band = bands[filterName];
         const t = rgba(v(tintName, mode));
         if (!t) { fail(`[${mode}] ${tintName} is not an rgba() colour, so the composite cannot be derived`); continue; }
         const body = (c) => over([c, c, c], t);
@@ -363,7 +382,7 @@ for (const file of files) {
         const darkest = toHex(darks.reduce((a, b) => (luminance(toHex(b)) < luminance(toHex(a)) ? b : a)));
         const lightest = toHex(lights.reduce((a, b) => (luminance(toHex(b)) > luminance(toHex(a)) ? b : a)));
         note(`[${mode}] ${label} glass composites to ${darkest} .. ${lightest}; ${(100 * (1 - t.a) * (band.hi - band.lo)).toFixed(0)}% of the content's range shows through`);
-        for (const ink of glassInks) {
+        for (const ink of inksFor(label)) {
           floor(`[${mode}] ${ink} on ${label} glass, darkest end`, v(ink, mode), darkest, TEXT_FLOOR);
           floor(`[${mode}] ${ink} on ${label} glass, lightest end`, v(ink, mode), lightest, TEXT_FLOOR);
         }
@@ -402,6 +421,44 @@ for (const file of files) {
           ? pass(`[${mode}] glass-focus draws the focus-offset collar`)
           : fail(`[${mode}] glass-focus draws no focus-offset collar, so the ring has no known plane beside it on glass`);
         floor(`[${mode}] focus ring (glass-accent-text) on its collar`, v('glass-accent-text', mode), v('focus-offset', mode), MARK_FLOOR);
+      }
+
+      /* THE AMBIENT sits under page ink — titles, descriptions, captions outside
+         a tile — so it is a ground, and it hides its colour in a gradient string.
+         Worst case: the strongest stop of EVERY layer stacked over the canvas, as
+         if all the blooms overlapped at full strength. A bloom only ever adds
+         its own colour, so for dark ink that is the darkest the page gets and for
+         light ink the lightest. Every page ink owes it 4.5:1, the ring 3:1. */
+      const canvas = rgba(v('surface-canvas', mode));
+      let pageWorst = canvas ? canvas.rgb : null;
+      if (have('glass-ambient') && canvas) {
+        const blooms = layers(v('glass-ambient', mode) ?? '').map((layer) =>
+          (layer.match(/rgba?\([^)]*\)/g) ?? []).map(rgba).filter(Boolean).reduce((a, b) => (b.a > a.a ? b : a), { rgb: [0, 0, 0], a: 0 }));
+        pageWorst = [...blooms].reverse().reduce((base, l) => over(base, l), canvas.rgb);
+        const hex = toHex(pageWorst);
+        note(`[${mode}] glass-ambient: ${blooms.length} bloom(s), stacked at full strength over surface-canvas = ${hex}`);
+        for (const ink of ['text-primary', 'text-secondary', 'text-muted', 'accent-text', 'text-link']) {
+          floor(`[${mode}] ${ink} on the page under every bloom`, v(ink, mode), hex, TEXT_FLOOR);
+        }
+        floor(`[${mode}] focus-ring on the page under every bloom`, v('focus-ring', mode), hex, MARK_FLOOR);
+      }
+
+      /* THE RAIL: a plain translucent fill over a KNOWN ground (the page and its
+         blooms, never content), so it is two composites rather than a band, and
+         it re-points nothing — every base ink owes both. */
+      if (have('glass-tint-rail') && canvas) {
+        const t = rgba(v('glass-tint-rail', mode));
+        if (!t) fail(`[${mode}] glass-tint-rail is not an rgba() colour, so the composite cannot be derived`);
+        else {
+          for (const [ground, where] of [[canvas.rgb, 'the bare canvas'], [pageWorst, 'every bloom']]) {
+            const hex = toHex(over(ground, t));
+            note(`[${mode}] rail over ${where} = ${hex}`);
+            for (const ink of ['text-primary', 'text-secondary', 'text-muted', 'accent-text', 'text-link']) {
+              floor(`[${mode}] ${ink} on the rail over ${where}`, v(ink, mode), hex, TEXT_FLOOR);
+            }
+            floor(`[${mode}] focus-ring on the rail over ${where}`, v('focus-ring', mode), hex, MARK_FLOOR);
+          }
+        }
       }
     }
   }

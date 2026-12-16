@@ -1650,9 +1650,30 @@ function that can move a channel anywhere (saturate, hue-rotate…) AFTER the cl
 resets the band to [0, 1], so a misordered filter fails instead of lying. Measured
 in Chrome against pure black/white/RGB under the bar: light darkest `#a9a9a9`
 exactly as modelled, dark lightest `#3d3d3e` inside the modelled `#434344`.
-**34% of the content's range shows through the light bar, 20% dark** — the band is
-exactly as wide as `text-secondary` allows (4.65 / 4.79:1). Overlays are denser
-(18% / 13%).
+Those two captures were of the 2026-11-23 values (34% / 20% show-through); the
+figures now are below.
+
+**CLEARER ON 2026-12-16, directed: "I'm not really seeing the liquid glass part."**
+On a real screen the bar read as a white band and the rail as a card, because
+**glass over a flat page is the flat page** — and a 16px blur under a tight clamp
+left little of what did scroll under it. Five changes, every one gated:
+- **The bar: 6px blur, a 0.10 tint, 48% show-through light / 32% dark** (was 34 /
+  20). Bought by `glass-text-secondary` (`#1d1d20` / `#d5d5d8`), re-pointed onto
+  `.jrk-topbar` ONLY; the gate measures it there and FAILS if the token is declared
+  without the re-point. Overlays keep base secondary under `glass-filter-raised`
+  (16px) and a denser tint (34% / 21%).
+- **`glass-ambient`: two soft blooms on the body**, fixed, under everything;
+  `.jrk-app` goes transparent. The gate stacks each bloom's strongest stop over the
+  canvas and holds every page ink to it: light has no room (`text-muted` 4.52:1 on
+  `#eef2fa`), which is why the light blooms are a whisper.
+- **The rail is see-through, with NO backdrop-filter** (`glass-tint-rail`, 0.55):
+  only the page and its blooms are ever behind it, so its ground is two known
+  composites and every BASE ink is gated on both. Peeked it goes opaque, because
+  the panel then covers content.
+- **A two-sided rim**: bright top-left, fainter bottom-right, faint ring — still
+  1px insets, so still exempt from the ink budget.
+- **`--masthead` floats too**, with base's three masthead measurements restated
+  plus the gap (`space-2`).
 
 **ON GLASS, FOUR VARIABLES ARE RE-POINTED:** `text-muted` → `text-secondary`
 (muted is 2.16:1 on the dark end), `accent-text` / `text-link` / `focus-ring` →
@@ -1665,13 +1686,13 @@ fails anything wider — and `glass-lens` must move the ground AWAY from the ink
 **THREE THINGS THE FIRST BUILD GOT WRONG, all invisible to the gates.** (1)
 **Glazing the rail** — `backdrop-filter` makes it the containing block for the
 fixed nav flyouts; moving the filter to a `::before` then blurred the WHOLE PAGE
-wherever a rail is `position: static` (every gallery frame). The rail is now an
-opaque floating pane: nothing scrolls behind it, so the blur bought nothing. (2)
+wherever a rail is `position: static` (every gallery frame). The rail takes no
+filter: nothing scrolls behind it, so the blur bought nothing (translucent since
+2026-12-16, see above). (2)
 **The gloss on `.jrk-btn--secondary` hit every segment**, which is built from that
 class — `:not(.jrk-btn-group > .jrk-btn)`. (3) **A top + bottom catch on a pill
 closes into a ring** and reads as the border every control gave up — gloss is top
-only. The in-shell bar floats; `--masthead` takes the glass and stays a band,
-because the rail's offset under it is computed from the bar's height.
+only. (The masthead stayed a band until 2026-12-16; see above.)
 
 **A CONSUMER MUST IMPORT BOTH FILES.** `SKIN_LAYERS` lists `lucent` automatically,
 so the portal's appearance picker will offer it after a sync — and picking it does
