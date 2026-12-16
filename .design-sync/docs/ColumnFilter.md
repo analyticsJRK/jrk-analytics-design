@@ -20,7 +20,7 @@ use this directly in a table you render yourself.
 </th>
 ```
 
-## The five kinds
+## The six kinds
 
 | kind | panel | for |
 |---|---|---|
@@ -29,6 +29,7 @@ use this directly in a table you render yourself.
 | `number` | min and max | money, counts, percentages |
 | `date` | from and to, bounded by the column's dates | dates |
 | `text` | contains | names, ids — a column where nearly every value differs |
+| `facets` | a list of conditions by category, any of which passes a row | a column of items by category (`TableKit`'s `facets`) — pass `facets` |
 
 `inferKind(values)` picks one from the column's cells. The rules live in
 `filterCore` (`passes`, `readCell`, `valueOptions`, `encodeFilter`), with no
@@ -44,6 +45,9 @@ DOM, so they can be tested and shared.
 - **Select all acts on what the search shows**: search "Har", Select all, and
   only the matches are ticked.
 - **A blank never passes a number range**, as in Excel.
+- **A blank lists as `— (Blank)`**, the dash the cell shows, and sorts last;
+  searching "-", "—" or "blank" finds it. A filter of only (Blank) survives the
+  address round trip (`encodeFilter` / `decodeFilter`).
 - **Filtered is the solid accent chip** — deliberately the loudest thing in the
   header row, because a table narrowed without saying so is how a reader
   concludes a property is missing.

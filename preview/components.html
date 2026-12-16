@@ -3008,6 +3008,146 @@
     </div>
   </section>
 
+  <!-- ============================ date picker ============================ -->
+  <section class="gal-sec">
+    <h2>Date picker — one rounded calendar for every date and month field</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:var(--jrk-space-5);align-items:flex-start">
+      <div class="jrk-datepicker" style="position:static">
+        <div class="jrk-datepicker__card" role="dialog" aria-label="Choose a date">
+          <div class="jrk-datepicker__head">
+            <button type="button" class="jrk-datepicker__title" aria-label="December 2026, choose a month">December 2026 <svg class="jrk-icon" viewBox="0 0 16 16" aria-hidden="true" data-icon="chevronDown"></svg></button>
+            <span class="jrk-datepicker__navs">
+              <button type="button" class="jrk-datepicker__nav" aria-label="Previous month"><svg class="jrk-icon jrk-datepicker__flip" viewBox="0 0 16 16" aria-hidden="true" data-icon="chevronRight"></svg></button>
+              <button type="button" class="jrk-datepicker__nav" aria-label="Next month"><svg class="jrk-icon" viewBox="0 0 16 16" aria-hidden="true" data-icon="chevronRight"></svg></button>
+            </span>
+          </div>
+          <div class="jrk-datepicker__days" role="grid" aria-label="December 2026">
+            <div class="jrk-datepicker__row" role="row"><span class="jrk-datepicker__dow" role="columnheader">Su</span><span class="jrk-datepicker__dow" role="columnheader">Mo</span><span class="jrk-datepicker__dow" role="columnheader">Tu</span><span class="jrk-datepicker__dow" role="columnheader">We</span><span class="jrk-datepicker__dow" role="columnheader">Th</span><span class="jrk-datepicker__dow" role="columnheader">Fr</span><span class="jrk-datepicker__dow" role="columnheader">Sa</span></div>
+            <div class="jrk-datepicker__row" role="row"><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" data-out tabindex="-1">29</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" data-out tabindex="-1">30</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">1</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">2</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">3</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">4</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">5</button></span></div>
+            <div class="jrk-datepicker__row" role="row"><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">6</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">7</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">8</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">9</button></span><span role="gridcell" aria-selected="true"><button type="button" class="jrk-datepicker__day" data-sel tabindex="-1">10</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">11</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">12</button></span></div>
+            <div class="jrk-datepicker__row" role="row"><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">13</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">14</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">15</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" data-today tabindex="-1">16</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">17</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">18</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">19</button></span></div>
+            <div class="jrk-datepicker__row" role="row"><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">20</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">21</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">22</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">23</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">24</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">25</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">26</button></span></div>
+            <div class="jrk-datepicker__row" role="row"><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">27</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">28</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">29</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">30</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" tabindex="-1">31</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" data-out tabindex="-1">1</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" data-out tabindex="-1">2</button></span></div>
+            <div class="jrk-datepicker__row" role="row"><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" data-out tabindex="-1">3</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" data-out tabindex="-1">4</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" data-out tabindex="-1">5</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" data-out tabindex="-1">6</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" data-out tabindex="-1">7</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" data-out tabindex="-1">8</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__day" data-out tabindex="-1">9</button></span></div>
+          </div>
+          <div class="jrk-datepicker__foot">
+            <button type="button" class="jrk-datepicker__link">Today</button>
+            <button type="button" class="jrk-datepicker__link">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div class="jrk-datepicker" style="position:static">
+        <div class="jrk-datepicker__card" role="dialog" aria-label="Choose a month">
+          <div class="jrk-datepicker__head">
+            <span class="jrk-datepicker__title jrk-datepicker__title--plain">2026</span>
+            <span class="jrk-datepicker__navs">
+              <button type="button" class="jrk-datepicker__nav" aria-label="Previous year"><svg class="jrk-icon jrk-datepicker__flip" viewBox="0 0 16 16" aria-hidden="true" data-icon="chevronRight"></svg></button>
+              <button type="button" class="jrk-datepicker__nav" aria-label="Next year"><svg class="jrk-icon" viewBox="0 0 16 16" aria-hidden="true" data-icon="chevronRight"></svg></button>
+            </span>
+          </div>
+          <div class="jrk-datepicker__months" role="grid" aria-label="2026">
+            <div class="jrk-datepicker__row" role="row"><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__month" tabindex="-1">Jan</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__month" tabindex="-1">Feb</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__month" tabindex="-1">Mar</button></span></div>
+            <div class="jrk-datepicker__row" role="row"><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__month" tabindex="-1">Apr</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__month" tabindex="-1">May</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__month" tabindex="-1">Jun</button></span></div>
+            <div class="jrk-datepicker__row" role="row"><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__month" tabindex="-1">Jul</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__month" tabindex="-1">Aug</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__month" tabindex="-1">Sep</button></span></div>
+            <div class="jrk-datepicker__row" role="row"><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__month" tabindex="-1">Oct</button></span><span role="gridcell" aria-selected="true"><button type="button" class="jrk-datepicker__month" data-sel tabindex="-1">Nov</button></span><span role="gridcell" aria-selected="false"><button type="button" class="jrk-datepicker__month" data-today tabindex="-1">Dec</button></span></div>
+          </div>
+          <div class="jrk-datepicker__foot">
+            <button type="button" class="jrk-datepicker__link">This month</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="gal-rule">
+      <code class="jrk-mono">&lt;DatePicker /&gt;</code> once at the root takes over every
+      <code class="jrk-mono">type="date"</code> / <code class="jrk-mono">type="month"</code> field (drawn here in flow;
+      in the app it is a popover beside the field). Picked is the one solid fill; today is accent ink and an inset ring.
+    </div>
+  </section>
+
+  <!-- ============================ facet filter + folded tablekit ============================ -->
+  <section class="gal-sec">
+    <h2>Facet filter and a folded TableKit</h2>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--jrk-space-5);align-items:start">
+      <div style="display:flex;flex-direction:column;gap:var(--jrk-space-4)">
+        <div class="jrk-tablekit">
+          <div class="jrk-tablekit__bar">
+            <div class="jrk-tablekit__title"><button type="button" class="jrk-tablekit__fold" aria-expanded="false" aria-controls="gal-fold-body">Hauler contracts <svg class="jrk-icon jrk-tablekit__fold-twist" viewBox="0 0 16 16" aria-hidden="true" data-icon="chevronRight"></svg></button> <small class="jrk-tablekit__subtitle">folded</small></div>
+          </div>
+        </div>
+        <div class="jrk-tablekit">
+          <div class="jrk-tablekit__bar">
+            <div class="jrk-tablekit__title"><button type="button" class="jrk-tablekit__fold" aria-expanded="true" aria-controls="gal-fold-body">Hauler contracts <svg class="jrk-icon jrk-tablekit__fold-twist" viewBox="0 0 16 16" aria-hidden="true" data-icon="chevronRight"></svg></button> <small class="jrk-tablekit__subtitle">open</small></div>
+            <span class="jrk-tablekit__count">Showing 2 of 6</span>
+            <button class="jrk-btn jrk-btn--sm jrk-btn--primary" type="button">
+              <svg class="jrk-icon" viewBox="0 0 16 16" aria-hidden="true" data-icon="download"></svg> Export
+            </button>
+          </div>
+          <div class="jrk-table-wrap jrk-tablekit__scroll" id="gal-fold-body">
+            <table class="jrk-table">
+              <caption class="jrk-sr-only">Hauler contracts</caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="jrk-table__lead">Property</th>
+                  <th scope="col" class="jrk-num jrk-th--filter">
+                    <button class="jrk-table__sort" type="button">Monthly
+                      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 9.5V2.5M3 5.5 6 2.5l3 3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    </button>
+                    <button class="jrk-th__funnel" type="button" aria-label="Filter Monthly" aria-haspopup="dialog" aria-expanded="false">
+                      <svg class="jrk-icon" viewBox="0 0 16 16" aria-hidden="true" data-icon="filter"></svg>
+                    </button>
+                  </th>
+                  <th scope="col" class="jrk-th--filter">
+                    <button class="jrk-table__sort" type="button">Flags
+                      <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M6 9.5V2.5M3 5.5 6 2.5l3 3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                    </button>
+                    <button class="jrk-th__funnel jrk-th__funnel--on" type="button" aria-label="Filter Flags (filtered)" aria-haspopup="dialog" aria-expanded="true">
+                      <svg class="jrk-icon" viewBox="0 0 16 16" aria-hidden="true" data-icon="filter"></svg>
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="jrk-table__lead jrk-table__lead--text">Harbor Point</td><td class="jrk-num">$4,120</td><td>Expired, Over expected</td></tr>
+                <tr><td class="jrk-table__lead jrk-table__lead--text">Riverside Flats</td><td class="jrk-num">$1,975</td><td>Over expected</td></tr>
+              </tbody>
+              <tfoot>
+                <tr><td class="jrk-table__lead jrk-table__nowrap">Median</td><td class="jrk-num jrk-table__nowrap">$3,100</td><td class="jrk-num jrk-table__nowrap"></td></tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="jrk-menu jrk-filter jrk-filter--facets" role="dialog" aria-label="Filter Flags">
+        <div class="jrk-filter__title">Flags</div>
+        <div class="jrk-filter__facets">
+          <div class="jrk-filter__facet">
+            <select class="jrk-select jrk-select--sm" aria-label="Condition 1 category"><option>Status (2)</option></select>
+            <select class="jrk-select jrk-select--sm" aria-label="Condition 1 Status"><option>Expired (1)</option></select>
+            <button type="button" class="jrk-btn jrk-btn--sm jrk-btn--danger" aria-label="Remove condition 1">Remove</button>
+          </div>
+          <div class="jrk-filter__facet">
+            <span class="jrk-filter__or">or</span>
+            <select class="jrk-select jrk-select--sm" aria-label="Condition 2 category"><option>Spend (2)</option></select>
+            <select class="jrk-select jrk-select--sm" aria-label="Condition 2 Spend"><option>Over expected (2)</option></select>
+            <label class="jrk-filter__num">At least <input class="jrk-input jrk-input--sm" type="number" value="15" aria-label="Condition 2 at least"> <span>% over expected</span></label>
+            <button type="button" class="jrk-btn jrk-btn--sm jrk-btn--danger" aria-label="Remove condition 2">Remove</button>
+          </div>
+          <button type="button" class="jrk-btn jrk-btn--sm jrk-btn--primary jrk-filter__add">Add a condition</button>
+        </div>
+        <div class="jrk-filter__foot">
+          <button class="jrk-btn jrk-btn--primary jrk-btn--sm" type="button">Clear</button>
+          <button class="jrk-btn jrk-btn--cta jrk-btn--sm" type="button">Done</button>
+        </div>
+      </div>
+    </div>
+    <div class="gal-rule">
+      The title folds the table (chevron to the trailing edge folded, down open). A facet column's funnel
+      offers conditions by category, any of which passes a row. A centred filterable heading hangs its sort
+      arrow on the leading side so the label sits on the column's true centre. The footer is a fixed row
+      (<code class="jrk-mono">footer</code>) for a figure the rows cannot sum.
+    </div>
+  </section>
+
   <!-- ============================ tablekit ============================ -->
   <section class="gal-sec">
     <h2>TableKit — toolbar, row numbers, rows that open, groups, totals</h2>

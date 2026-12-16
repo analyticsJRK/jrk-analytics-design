@@ -9,6 +9,26 @@ After the sync, run the two post-sync audits in the web app (undefined tokens; t
 hand-written component import list in `apps/portal/app/globals.css` — this sync adds
 `subnav`, `panel`, `mention`, `appearance`, `filter`, `tablekit`, `combobox`, `sankey`).
 
+## 2026-12-16 additions (portal → library, since 2026-11-23)
+
+The portal still vendors `62cc8f0`, so this sync brings both upstream passes at once. Add
+`datepicker` to `globals.css`'s component import list. Per app file:
+- `components/DatePicker.tsx` → `<DatePicker />` from `@jrk/design` (same behaviour, plain DOM, no
+  `createPortal`); `portal.css` `.dpk*` → `.jrk-datepicker*`, deletable.
+- `components/table/FilterButton.tsx` facets (`FacetRules`, `.tf-facet*`) → `ColumnFilter` `facets`
+  prop / `.jrk-filter--facets`; `filterCore` `FACET_NONE`, `passesFacets`, `matchesOption`,
+  `BLANK_LABEL` (exported as `FILTER_BLANK_LABEL`).
+- `components/TableKit.tsx` `collapsible` / `startClosed` / `footer` / `exportButton` / column
+  `facets` + `facetCats` → same props on the library `TableKit`. `tablekit.css` `.tk-fold*` →
+  `.jrk-tablekit__fold*` (the chevron is now the library icon, not a CSS border); the 2026-12-01
+  centred-heading block → library rule, scoped to `.jrk-tablekit`.
+- `components/snow2/SearchSelect.tsx` `depth` → `ComboboxOption.depth`.
+- `components/panel/SidePanel.tsx` `.panel__threads` → `.jrk-tabs.jrk-tabs--pills.jrk-panel__subtabs`
+  with `.jrk-tab` + `.jrk-tab__count`.
+- `MentionBox` `textAlign` mirror → in the library.
+- Not ported: `mobile.css` `.jrk-subnav-sections` (the library `SubNav` lays the sections in a row,
+  so the well never stretches); notification kinds, Hot flag `since` (app data, not UI).
+
 ## Decisions still open (owner's call)
 
 - **TableKit's name column starts at the left** (library rule). The portal centres it

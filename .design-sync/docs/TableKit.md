@@ -76,6 +76,33 @@ Units) and then `detail` (one full-width row). Both slide open and shut over
 keeps one `summary` column, so its headline figure and the toggle that brings the
 rest back stay on screen. The name column is never in a group.
 
+## Folding, a fixed footer, the export button
+
+- `collapsible` makes the title a button that folds the whole table to its title
+  bar (`startClosed` starts folded). The chevron points to the trailing edge
+  folded and down open; the toolbar's controls hide while folded.
+- `footer` is a fixed footer row — column key → what it shows, the lead column's
+  entry its label — for a figure the rows cannot sum (a weighted rate, a portfolio
+  median). It takes the place of the `total: 'sum'` footer.
+- `exportButton` draws the export menu as a tinted primary button instead of a
+  ghost one, for a screen whose main job is the file.
+
+## Facets: a column of items by category
+
+`column.facets` returns a row's items (`{ cat, value, num? }`) — a Flags column
+holding a Status item and a Spend item. Its filter is then a list of
+**conditions** in place of a checklist: "Status is Expired", "Spend is at least
+40% over expected", "None". A row passes when it meets **any** condition.
+`column.facetCats` declares the categories in order, with their values and the
+words for a figure (`numLabel`); categories found in the rows but not declared
+follow, then None. Counts are against the other filters.
+
+## Centred headings
+
+Inside a TableKit a centred, filterable heading matches the funnel's room on its
+leading side and hangs the sort arrow in it, so the label sits on the true centre
+of the figures under it.
+
 ## Notes
 
 - Columns are functions, so the table renders on the client.

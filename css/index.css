@@ -51,6 +51,9 @@
 @import './components/filter.css';
 @import './components/tablekit.css';
 @import './components/combobox.css';
+/* The calendar over every date and month field, drawn like combobox's list and
+   the select picker: one rounded card for every dropdown and calendar. */
+@import './components/datepicker.css';
 @import './components/list.css';
 @import './components/sheet.css';
 @import './components/shell.css';

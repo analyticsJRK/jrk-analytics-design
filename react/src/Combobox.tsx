@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 import { Icon } from './Icon';
 import { cx } from './utils';
 import { useFloatingPanel } from './floating';
@@ -28,6 +28,9 @@ export interface ComboboxOption {
   label: string;
   /** A muted second word at the row's end — a code, a city, a count. Searched too. */
   hint?: string;
+  /** Indents the row under the one before it, one step per level — a group's members under the
+   *  group. Visual only: the list stays flat for the keyboard and for search. */
+  depth?: number;
 }
 
 export interface ComboboxProps {
@@ -225,6 +228,7 @@ export function Combobox({
                 role="option"
                 aria-selected={o.value === value}
                 className={cx('jrk-combobox__option', i === active && 'jrk-combobox__option--active')}
+                style={o.depth ? ({ '--jrk-combobox-depth': o.depth } as CSSProperties) : undefined}
                 // pointerdown + preventDefault: the search field keeps focus, so the pick does not
                 // blur-close the list before it lands.
                 onPointerDown={(e) => { e.preventDefault(); pick(o); }}

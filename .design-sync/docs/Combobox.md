@@ -33,6 +33,8 @@ list (under a dozen) and this for anything longer.
   closing a dialog around it), Tab to leave.
 - Opens on the current choice, scrolled into view.
 - Search matches the label, the `hint` and the value.
+- `depth` on an option indents it one step per level — a group's members under
+  the group. Visual only: the list stays flat for the keyboard and for search.
 - `emptyLabel` offers a blank choice first ("None", "Not set"); without it the blank
   cannot be chosen. It is never a search result.
 - `stayOpen` keeps the list open after a pick, for adding several in a row — the

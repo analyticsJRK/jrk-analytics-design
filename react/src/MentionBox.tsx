@@ -85,6 +85,8 @@ const MIRRORED = [
   'letterSpacing', 'wordSpacing', 'textTransform', 'textIndent', 'tabSize', 'paddingTop', 'paddingRight',
   'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
   'borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius',
+  // A centred or end-aligned box (a table cell editor) puts its text elsewhere; the copy must too.
+  'textAlign',
 ] as const;
 
 type PopoverEl = HTMLElement & { showPopover?: () => void; hidePopover?: () => void };

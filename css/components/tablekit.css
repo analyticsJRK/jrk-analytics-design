@@ -35,6 +35,42 @@
   gap: var(--jrk-space-2);
 }
 
+/* FOLDING (`collapsible`): the title IS the button, so the thing a reader names the table by is
+   the thing that opens it. The chevron points to the trailing edge folded and down open. `all:
+   unset` because it is a heading in the bar, not a control: it must not take a pill's fill,
+   height or padding — the focus ring is put back below, since unset removes the outline. */
+.jrk-tablekit__fold {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--jrk-space-2);
+  cursor: pointer;
+  border-radius: var(--jrk-radius-sm);
+}
+
+.jrk-tablekit__fold:focus-visible {
+  outline: 2px solid var(--jrk-focus-ring);
+  outline-offset: 2px;
+}
+
+.jrk-tablekit__fold-twist {
+  flex: none;
+  color: var(--jrk-text-secondary);
+  transition: transform var(--jrk-transition);
+}
+
+.jrk-tablekit__fold:hover .jrk-tablekit__fold-twist {
+  color: var(--jrk-text-primary);
+}
+
+.jrk-tablekit__fold[aria-expanded='true'] .jrk-tablekit__fold-twist {
+  transform: rotate(90deg);
+}
+
+:dir(rtl) .jrk-tablekit__fold[aria-expanded='false'] .jrk-tablekit__fold-twist {
+  transform: rotate(180deg);
+}
+
 .jrk-tablekit__title {
   margin-inline-end: var(--jrk-space-2);
   font-size: var(--jrk-text-md);
@@ -127,4 +163,38 @@
 .jrk-search-count {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+/* ---------- centred headings that carry a funnel ----------
+
+   A filterable heading reserves the funnel's room on its trailing side only (filter.css), so a
+   centred label sat half that room off the centre of the figures under it. Inside a TableKit the
+   room is matched on the leading side, and the sort arrow HANGS in it — absolutely placed just
+   before the label — instead of the button's own `::before` spacer mirroring it. Net, the label
+   is on the true centre and the heading is narrower than spacer + arrow made it. Ported from the
+   portal (directed there 2026-12-01).
+
+   Same scope as table.css's spacer rule: start / end aligned headings are left alone, because a
+   label meant to sit on its edge would be pushed off it. Doubled class so it outranks
+   filter.css's `padding-inline-end` (0-2-2) and a consuming app's own heading padding. */
+.jrk-tablekit .jrk-table thead th.jrk-th--filter.jrk-th--filter:not(:first-child, .jrk-col-start, .jrk-col-end, .jrk-table__lead),
+.jrk-tablekit .jrk-table thead th.jrk-th--filter.jrk-th--filter.jrk-col-center {
+  padding-inline: calc(var(--jrk-min-touch) + var(--jrk-space-1) * 2);
+}
+
+.jrk-tablekit .jrk-table thead th.jrk-th--filter:not(:first-child, .jrk-col-start, .jrk-col-end, .jrk-table__lead) > .jrk-table__sort,
+.jrk-tablekit .jrk-table thead th.jrk-th--filter.jrk-col-center > .jrk-table__sort {
+  position: relative;
+}
+
+.jrk-tablekit .jrk-table thead th.jrk-th--filter:not(:first-child, .jrk-col-start, .jrk-col-end, .jrk-table__lead) > .jrk-table__sort > svg,
+.jrk-tablekit .jrk-table thead th.jrk-th--filter.jrk-col-center > .jrk-table__sort > svg {
+  position: absolute;
+  inset-inline-end: 100%;
+  margin-inline-end: var(--jrk-space-1);
+}
+
+.jrk-tablekit .jrk-table thead th.jrk-th--filter:not(:first-child, .jrk-col-start, .jrk-col-end, .jrk-table__lead) > .jrk-table__sort::before,
+.jrk-tablekit .jrk-table thead th.jrk-th--filter.jrk-col-center > .jrk-table__sort::before {
+  content: none;
 }

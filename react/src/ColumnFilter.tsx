@@ -2,8 +2,8 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useFloatingPanel } from './floating';
 import { Icon } from './Icon';
 import { cx } from './utils';
-import { isActive } from './filterCore';
-import type { FilterKind, FilterState, ValueOption } from './filterCore';
+import { FACET_NONE, isActive, matchesOption } from './filterCore';
+import type { FacetOption, FacetRule, FilterKind, FilterState, ValueOption } from './filterCore';
 
 /* The column filter, Excel style: a funnel at the trailing edge of a heading opens the filter that
  * fits the column — a checklist of the values present with their counts, a list-item checklist, a
@@ -41,6 +41,8 @@ export interface ColumnFilterProps {
   options?: () => ValueOption[];
   /** Date only: the earliest and latest date in the column (YYYY-MM-DD), to bound the pickers. */
   dateBounds?: () => [string, string];
+  /** Facets only: the categories, their values and counts (`kind="facets"`). Called on open. */
+  facets?: () => FacetOption[];
   /** For the checklist counts. */
   locale?: string;
   className?: string;
@@ -49,7 +51,7 @@ export interface ColumnFilterProps {
 /** A funnel for a column heading, opening that column's filter. Put it inside the `<th>` and give
  *  the heading `.jrk-th--filter` so the label keeps clear of it. */
 export function ColumnFilter({
-  label, kind, value, onChange, options, dateBounds, locale = 'en-US', className,
+  label, kind, value, onChange, options, dateBounds, facets, locale = 'en-US', className,
 }: ColumnFilterProps) {
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
@@ -103,7 +105,7 @@ export function ColumnFilter({
           popover="manual"
           role="dialog"
           aria-label={`Filter ${label}`}
-          className="jrk-menu jrk-menu--anchored jrk-menu--floating jrk-filter"
+          className={cx('jrk-menu jrk-menu--anchored jrk-menu--floating jrk-filter', kind === 'facets' && 'jrk-filter--facets')}
           // The panel sits inside the heading; nothing in it may reach a heading's sort handler.
           onClick={(e) => e.stopPropagation()}
           onKeyDown={(e) => { if (e.key !== 'Escape') e.stopPropagation(); }}
@@ -113,7 +115,9 @@ export function ColumnFilter({
           }}
         >
           <div className="jrk-filter__title">{label}</div>
-          {kind === 'values' || kind === 'tags' ? (
+          {kind === 'facets' ? (
+            <FacetRules facets={facets} value={value} onChange={onChange} />
+          ) : kind === 'values' || kind === 'tags' ? (
             <Checklist kind={kind} options={options} value={value} onChange={onChange} locale={locale} />
           ) : kind === 'date' ? (
             <DateRange bounds={dateBounds} value={value} onChange={onChange} />
@@ -155,7 +159,8 @@ function Checklist({ kind, options, value, onChange, locale }: Part & {
   const selected = value?.kind === kind ? new Set(value.selected) : null;
   const on = (v: string) => !selected || selected.has(v);
   const needle = q.trim().toLowerCase();
-  const shown = needle ? all.filter((o) => o.label.toLowerCase().includes(needle)) : all;
+  // "-", "—" or "blank" finds the (Blank) entry, as the cell shows a dash.
+  const shown = needle ? all.filter((o) => matchesOption(o.label, o.v, needle)) : all;
   const allOn = shown.length > 0 && shown.every((o) => on(o.v));
   const someOn = shown.some((o) => on(o.v));
 
@@ -207,6 +212,74 @@ function Checklist({ kind, options, value, onChange, locale }: Part & {
         {!shown.length && <span className="jrk-filter__none">No match</span>}
       </div>
     </>
+  );
+}
+
+/** Conditions by category: "Status is Expired", "Spend is at least __% over expected". A row passes
+ *  when it meets any of them. Upstreamed from the portal (Trash Tracker's Flags, 2026-11-25). */
+function FacetRules({ facets, value, onChange }: Part & { facets?: () => FacetOption[] }) {
+  // Built once per opening, as the checklist's counts are.
+  const cats = useMemo(() => facets?.() ?? [], []); // eslint-disable-line react-hooks/exhaustive-deps
+  const saved = value?.kind === 'facets' ? value.rules : [];
+  const blank: FacetRule = { cat: '', value: '', min: '' };
+  const [rules, setRules] = useState<FacetRule[]>(saved.length ? saved : [blank]);
+  const put = (next: FacetRule[]) => {
+    setRules(next);
+    const on = next.filter((r) => r.cat);
+    onChange(on.length ? { kind: 'facets', rules: on } : undefined);
+  };
+  const cell = (i: number, patch: Partial<FacetRule>) => put(rules.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  return (
+    <div className="jrk-filter__facets">
+      {rules.map((r, i) => {
+        const c = cats.find((x) => x.cat === r.cat);
+        return (
+          <div key={i} className="jrk-filter__facet">
+            {i ? <span className="jrk-filter__or">or</span> : null}
+            <select
+              className="jrk-select jrk-select--sm" value={r.cat} aria-label={`Condition ${i + 1} category`}
+              onChange={(e) => cell(i, { cat: e.target.value, value: '', min: '' })}
+            >
+              <option value="">Choose a category…</option>
+              {cats.map((x) => <option key={x.cat} value={x.cat}>{x.cat} ({x.n})</option>)}
+            </select>
+            {c && c.cat !== FACET_NONE && c.values.length ? (
+              <select
+                className="jrk-select jrk-select--sm" value={r.value} aria-label={`Condition ${i + 1} ${c.cat}`}
+                onChange={(e) => cell(i, { value: e.target.value })}
+              >
+                <option value="">Any {c.cat.toLowerCase()}</option>
+                {c.values.map((v) => <option key={v.v} value={v.v}>{v.v} ({v.n})</option>)}
+              </select>
+            ) : null}
+            {c?.numLabel ? (
+              <label className="jrk-filter__num">
+                At least
+                <input
+                  className="jrk-input jrk-input--sm" type="number" step="any" inputMode="decimal" value={r.min}
+                  aria-label={`Condition ${i + 1} at least`} onChange={(e) => cell(i, { min: e.target.value })}
+                />
+                <span>{c.numLabel}</span>
+              </label>
+            ) : null}
+            {rules.length > 1 ? (
+              <button
+                type="button" className="jrk-btn jrk-btn--sm jrk-btn--danger"
+                aria-label={`Remove condition ${i + 1}`} onClick={() => put(rules.filter((_, j) => j !== i))}
+              >
+                Remove
+              </button>
+            ) : null}
+          </div>
+        );
+      })}
+      <button
+        type="button" className="jrk-btn jrk-btn--sm jrk-btn--primary jrk-filter__add"
+        onClick={() => setRules([...rules, blank])}
+      >
+        Add a condition
+      </button>
+    </div>
   );
 }
 

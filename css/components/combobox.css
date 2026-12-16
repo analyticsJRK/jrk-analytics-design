@@ -104,6 +104,8 @@
   justify-content: space-between;
   gap: var(--jrk-space-3);
   padding: var(--jrk-space-1_5) var(--jrk-space-3);
+  /* `depth` on an option indents it one step per level (a group's members under the group). */
+  padding-inline-start: calc(var(--jrk-space-3) + var(--jrk-combobox-depth, 0) * var(--jrk-space-4));
   color: var(--jrk-text-primary);
   border-radius: var(--jrk-radius-sm);
   cursor: pointer;

@@ -35,6 +35,14 @@ and a gallery block in `preview/components.html`):
 | Money | `usd`, `usdShort`, `paren`, `NEGATIVE_MONEY`, `<NegativeHighlight>` — negative money reads ($1,000), painted red via `::highlight(jrk-negative)` |
 | Floating | `placeFloating` / `useFloatingPanel` — one placement routine for every top-layer panel (Menu, ColumnFilter, Combobox) |
 
+**Upstreamed again 2026-12-16** (portal changes 2026-11-23 → 2026-12-16):
+
+| Area | Components / helpers |
+|---|---|
+| Forms | `DatePicker` / `attachDatePicker` — one rounded calendar (`.jrk-datepicker`) for every `type="date"` / `type="month"` field, mounted once; plain DOM, no react-dom; `Combobox` option `depth` (indent under a group) |
+| Tables | `ColumnFilter` / `filterCore` sixth kind `facets` (conditions by category, a row passes on ANY; `TableKit` column `facets` + `facetCats`); blanks list as `— (Blank)` and a (Blank)-only filter round-trips the URL; `TableKit` `collapsible` / `startClosed` (title folds the table), `footer` (fixed footer row), `exportButton`; a centred filterable TableKit heading hangs its sort arrow so the label is on the column's true centre |
+| Overlays | `.jrk-panel__subtabs` — a second row of pill tabs inside a docked-panel pane; `MentionBox` mirrors `textAlign` |
+
 ## Button
 
 `.jrk-btn` + one variant + optional size.
