@@ -480,10 +480,10 @@ for (const file of files) {
         return !!m && /\.jrk-sidebar\b/.test(m[1]);
       })();
       if (mode === 'light' && railRepointed) note('the rail takes the glass re-points, so it is measured on glass inks');
-      const panes = (ground, what) => {
+      const panes = (ground, what, { sheetInks = pageInks, railTint = 'glass-tint-rail' } = {}) => {
         for (const [tok, label, inks, ring] of [
-          ['glass-tint-page', 'the sheet', pageInks, 'focus-ring'],
-          ['glass-tint-rail', 'the rail', railRepointed ? ['text-primary', 'text-secondary', 'glass-accent-text'] : pageInks, railRepointed ? 'glass-accent-text' : 'focus-ring'],
+          ['glass-tint-page', 'the sheet', sheetInks, 'focus-ring'],
+          [railTint, 'the rail', railRepointed ? ['text-primary', 'text-secondary', 'glass-accent-text'] : pageInks, railRepointed ? 'glass-accent-text' : 'focus-ring'],
         ]) {
           if (!have(tok) || !ground) continue;
           const t = rgba(v(tok, mode));
@@ -518,7 +518,45 @@ for (const file of files) {
             if (r < TEXT_FLOOR) note(`[${mode}] ${ink} on a bare photo, ${where} end: ${r.toFixed(2)}:1 — only text outside the content column would see this`);
           }
         }
-        panes(photo, 'a photo');
+
+        /* PHOTO MODE'S RE-POINTS. While a photo is set the content column may
+           re-point page inks to glass-photo-* (light shows the photo unfiltered,
+           so the sheet is darker than over the wallpaper). Each declared token
+           must actually be re-pointed on the content column under
+           data-backdrop="photo", or the figures below describe inks nobody
+           draws. Every STATUS ink is measured on the sheet here too: over a
+           photo they are as exposed as page ink, and good-text is the one that
+           needed a re-point. The rail takes glass-tint-rail-photo when the
+           stylesheet paints it. */
+        const photoRule = (() => {
+          const out = [];
+          for (const m of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+            if (/data-backdrop=['"]photo['"]/.test(m[1]) && /\.jrk-content\b/.test(m[1])) out.push(m[2]);
+          }
+          return out.join(';');
+        })();
+        const repoint = {};
+        for (const [tok, targets] of [
+          ['glass-photo-muted', ['text-muted']],
+          ['glass-photo-accent', ['accent-text', 'text-link']],
+          ['glass-photo-good', ['status-good-text']],
+        ]) {
+          if (!have(tok)) continue;
+          for (const t of targets) {
+            const re = new RegExp(`--jrk-${t}:\\s*var\\(--jrk-${tok}\\)`);
+            if (re.test(photoRule)) repoint[t] = tok;
+            else if (mode === 'light') fail(`${tok} is declared but the content column never re-points --jrk-${t} to it under data-backdrop="photo"`);
+          }
+          // Dark keeps its clamp, so its photo tokens are meant to BE the base values.
+          const base = v(targets[0], mode);
+          const own = v(tok, mode);
+          if (String(own).toLowerCase() !== String(base).toLowerCase()) note(`[${mode}] ${tok} (${own}) differs from base ${targets[0]} (${base}), so photo mode changes that ink in ${mode}`);
+        }
+        const statusInks = ['good', 'warning', 'serious', 'critical', 'neutral'].map((k) => `status-${k}-text`).filter((t) => v(t, mode));
+        const photoSheetInks = [...new Set([...pageInks, ...statusInks].map((ink) => repoint[ink] ?? ink))];
+        const railPhoto = have('glass-tint-rail-photo') && /data-backdrop=['"]photo['"][^{}]*\.jrk-sidebar[^{}]*\{[^{}]*var\(--jrk-glass-tint-rail-photo\)/.test(css);
+        if (have('glass-tint-rail-photo') && !railPhoto) fail('glass-tint-rail-photo is declared but no rule paints it on .jrk-sidebar under data-backdrop="photo"');
+        panes(photo, 'a photo', { sheetInks: photoSheetInks, railTint: railPhoto ? 'glass-tint-rail-photo' : 'glass-tint-rail' });
       }
     }
   }

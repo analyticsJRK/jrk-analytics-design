@@ -131,14 +131,23 @@
      <html data-skin="lucent" data-backdrop="photo"
            style="--jrk-lucent-photo: url('data:image/jpeg;base64,…')">
 
-   ANY IMAGE IS SAFE, AND glass-photo-filter IS WHY. The sheet and the rail are
-   translucent with no filter of their own, and their inks were measured over the
-   built-in wallpaper. A photo can be anything — a black night sky, a white
-   beach — so it is run through glass-photo-filter first, which holds every
-   channel in a band both panes' inks clear: in light the same pale band the
-   wallpaper itself sits in, in dark a dim one. validate:skin parses the filter
-   and measures the sheet and the rail over both ends. The bar and the overlays
-   need nothing: their own backdrop-filter already bounds whatever is behind them.
+   ANY IMAGE IS SAFE, AND THE TWO THEMES GET THERE DIFFERENTLY. The sheet and
+   the rail are translucent with no filter of their own, and a photo can be
+   anything — a black night sky, a white beach.
+
+   LIGHT SHOWS THE PHOTO AT FULL COLOUR (2026-12-17, directed: "revert it so the
+   background is more visible"). It used to be clamped into the wallpaper's pale
+   band, which turned every photo into a faded pastel print. Now glass-photo-filter
+   is `none` in light, and the sheet pays for it the way every glass surface does:
+   it keeps glass-tint-page (#d9d9d9 over a black photo) and re-points the three
+   page inks that cannot clear that — muted, the accent as text, good status — to
+   one shade deeper (glass-photo-*, below). The rail thickens to
+   glass-tint-rail-photo. DARK KEEPS ITS CLAMP (glass-photo-filter dims the photo
+   into [0, 0.36]); its glass-photo-* tokens are the base values, so nothing there
+   re-points. validate:skin measures the sheet and the rail over both ends of
+   whatever band the filter leaves, with the re-pointed inks and every status ink.
+   The bar and the overlays need nothing: their own backdrop-filter already bounds
+   whatever is behind them.
 
    ON A FIXED ::before, because a filter on the body would filter the whole page.
    The canvas is painted under the image, so a transparent PNG lands inside the
@@ -155,6 +164,19 @@
   pointer-events: none;
   background: var(--jrk-lucent-photo, none) center / cover no-repeat, var(--jrk-surface-canvas);
   filter: var(--jrk-glass-photo-filter);
+}
+
+/* The sheet's re-points while a photo is set. On the CONTENT COLUMN, so they reach
+   everything on the sheet and nothing outside it (the bar, the rail and overlays
+   keep their own). They also reach inside cards, where the deeper shades only add
+   contrast. Not on a document view, which keeps its white plane. focus-ring and
+   accent-solid are not re-pointed: as marks they owe 3:1 and #0069d9 is 3.70:1 on
+   the darkest sheet. */
+:root[data-skin='lucent'][data-backdrop='photo'] .jrk-content:not(.jrk-content--document) {
+  --jrk-text-muted: var(--jrk-glass-photo-muted);
+  --jrk-accent-text: var(--jrk-glass-photo-accent);
+  --jrk-text-link: var(--jrk-glass-photo-accent);
+  --jrk-status-good-text: var(--jrk-glass-photo-good);
 }
 
 /* ── the sheet: the content column, frosted ──────────────────────────────────
@@ -348,6 +370,12 @@
      width while the panel lays over the page. The start margin above is in the
      track both ways, so the same arithmetic still nets to zero. Opaque, because
      the panel now covers content (see above). */
+  /* Over a photo the rail thickens: in light the photo is unfiltered, and a third
+     white over black would sink text-secondary (see glass-tint-rail-photo). */
+  :root[data-skin='lucent'][data-backdrop='photo'] .jrk-sidebar {
+    background-color: var(--jrk-glass-tint-rail-photo);
+  }
+
   :root[data-skin='lucent'] .jrk-sidebar[data-peek='true'] {
     background-color: var(--jrk-surface-default);
     box-shadow: var(--jrk-glass-rim), var(--jrk-glass-drop);
