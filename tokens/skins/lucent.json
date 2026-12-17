@@ -1,17 +1,26 @@
 {
   "$meta": {
     "name": "Lucent",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "description": "A liquid-glass SKIN: chrome floats over the content as clear, glossy glass — a capsule topbar the page scrolls under, glass overlays, a floating rail — while content stays solid. Generated into dist/jrk-skin-lucent.css by scripts/build-tokens.mjs. Never hand-edit the generated file.",
     "$paletteNote": "THE PALETTE IS THE BASE LIBRARY'S, UNCHANGED. Nothing in `vars` is restated: the Apple neutrals, the blue anchor, the status set and the chart slots are inherited whole, so every figure `npm run validate` prints about them is true under this skin too. validate:skin falls back to the base value for any name a skin does not declare, which is what lets a skin say only what it changes.",
     "$glassNote": "WHAT THIS SKIN ADDS IS A MATERIAL, and the material has a measurable bound. Glass over arbitrary content has no fixed ink ground, so the composite is BOUNDED rather than recorded: glass-filter compresses whatever is behind the pane into a channel band before the tint lands on it, and validate:skin parses the filter, the tint and the sheen and measures every glass ink against BOTH ends of the resulting composite. Vitrine bounded a SCENE and flattened it; this skin bounds CONTENT and keeps roughly a third of it visible — the band is as wide as the weakest glass ink allows and no wider.",
-    "$chromeNote": "CHROME IS GLASS, CONTENT IS SOLID — vitrine's finding, adopted from the start rather than rediscovered. Cards, tables, sheets and charts keep their opaque planes; the glass is the topbar, menus, popovers, the modal and toasts — the surfaces whose job is to sit IN FRONT of what you are reading. The rail floats but is NOT glazed: nothing scrolls behind it, so a blur there blurs a flat page (see css/skins/lucent.css).",
+    "$chromeNote": "CHROME IS GLASS, CONTENT IS SOLID — vitrine's finding, adopted from the start rather than rediscovered. Tables and sheets keep their opaque planes (cards on the content sheet are see-through since 2026-12-17: see $cardNote); the glass is the topbar, menus, popovers, the modal and toasts — the surfaces whose job is to sit IN FRONT of what you are reading. The rail floats but is NOT glazed: nothing scrolls behind it, so a blur there blurs a flat page (see css/skins/lucent.css).",
     "$clearNote": "CLEARER, 2026-12-16 (directed: 'I'm not really seeing the liquid glass part, like the transparency, that we get with the latest Apple design'). Three levers, all measured, no gate lowered. (1) THE INKS ON THE BAR STEP OUT OF THE WAY: text-secondary was what pinned the band (4.65:1 at the old darkest end), so the bar re-points it to glass-text-secondary, a near-black in light and a near-white in dark, and the band widens to what text-primary-strength ink allows: 34% -> 48% of the content's range shows through the bar in light, 20% -> 32% in dark. (2) LESS BLUR: 16px -> 6px on the bar, so what scrolls under it keeps its shapes instead of going to mush; overlays keep 16px because they are read over text. (3) SOMETHING TO SEE AT REST: glass over a flat page IS the flat page, which is why the first version read as a white bar until content scrolled under it. glass-ambient paints two soft blooms on the page (measured against every page ink), and the rail takes a translucent tint over them.",
     "$wallpaperNote": "A WALLPAPER IN LIGHT, 2026-12-17 (directed: 'what's a good background for the light theme so they can see the liquid glass effect'). The two blooms could not do it: page ink pins a bare light page to about L 0.88, and the blooms already reached that at their centre, so the glass still had almost nothing to show. The fix moves the INK, not the floor. Light glass-ambient is now an opaque pastel wallpaper (sky, lilac, rose, periwinkle) that no page ink could sit on; the content column becomes a frosted sheet (glass-tint-page) that every page ink is measured on; the rail re-points its inks the way every glass surface does, so it can be far clearer (glass-tint-rail 0.55 -> 0.32). The wallpaper shows through the bar and the rail and in the gutters around the sheet. Dark keeps its blooms; the sheet there is a smoked tint that keeps content near the canvas.",
-    "$photoNote": "A READER'S OWN PHOTO, 2026-12-17. A consumer stamps data-backdrop=\"photo\" and sets --jrk-lucent-photo; the photo replaces the wallpaper. Any image at all is safe: in light it shows at full colour and the content column re-points the three page inks it cannot carry (glass-photo-*) while the rail thickens (glass-tint-rail-photo); in dark glass-photo-filter holds it in a dim band; the bar and the overlays bound anything with their own backdrop-filter. The upload, the storage and the Reset are the consumer's (preview/skin-lucent.html shows one way: shrunk in the browser and kept in localStorage)."
+    "$photoNote": "A READER'S OWN PHOTO, 2026-12-17. A consumer stamps data-backdrop=\"photo\" and sets --jrk-lucent-photo; the photo replaces the wallpaper. Any image at all is safe: in light it shows at full colour and the content column re-points the three page inks it cannot carry (glass-photo-*) while the rail thickens (glass-tint-rail-photo); in dark glass-photo-filter holds it in a dim band; the bar and the overlays bound anything with their own backdrop-filter. The upload, the storage and the Reset are the consumer's (preview/skin-lucent.html shows one way: shrunk in the browser and kept in localStorage).",
+    "$hueNote": "THE SIX ACCENT HUES ARE THE BASE LIBRARY'S (2026-12-17, directed). variantAxis.inherit = 'base' makes the build take each hue's whole role set from tokens.json accentVariants (already gated by npm run validate) and add the skin's own variant vars on top: only the three glass inks (glass-accent-text, glass-photo-accent, glass-focus), each derived per hue the way the blue ones were and measured by validate:skin on every glass ground. Same attribute (data-accent) and same names as the unskinned library, so a consumer can keep one stored choice for both.",
+    "$cardNote": "CARDS ON THE CONTENT SHEET ARE SEE-THROUGH (2026-12-17, directed: 'more transparent to see the background'). .jrk-card / .jrk-chart-card / .jrk-stat / .jrk-stat-row inside .jrk-content take glass-tint-card instead of the opaque card fill; tables and sheets stay solid (sticky cells must cover the rows). NO backdrop-filter: it would make every card the containing block for the fixed menus and comboboxes inside it. The ratios are the largest show-through that keeps every page ink, status ink, the focus ring and every chart slot that clears 3:1 on the base card at its floor, measured by validate:skin over both ends of each ground. Light over a photo is pinned at 0.55 white by chart slot 8; dark lets about a quarter of the photo through."
   },
   "stamp": "lucent",
   "label": "Lucent",
+  "variantAxis": {
+    "attr": "accent",
+    "default": "blue",
+    "label": "Accent hue",
+    "inherit": "base",
+    "$note": "THE SAME AXIS AS THE UNSKINNED LAYER, ON PURPOSE (2026-12-17, directed: 'Can we introduce hues as well'). Lucent keeps the base palette whole, so its accent IS the base accent and its hues are the base hues: data-accent, blue by default, cerulean / indigo / violet / purple / magenta. The base blocks are scoped :root:not([data-skin]) and never reach this skin; these are emitted as :root[data-skin='lucent'][data-accent=...]. A consumer can keep one stored hue for Standard and Lucent, because under both it names the same colours. The CVD argument carries over unchanged: the status set is the base set, so the arc the base hues were chosen from (all five clear dE 10 against every status colour) is this skin's arc too."
+  },
   "vars": {
     "$comment": "Deliberately empty — see $paletteNote. Keyed by CSS variable name without the --jrk- prefix if anything is ever restated; the build asserts each one exists in the base layer."
   },
@@ -82,6 +91,26 @@
       "dark": "rgba(35, 35, 38, 0.55)",
       "$note": "THE RAIL OVER A PHOTO. Light: glass-tint-rail is a third white, measured over the pale wallpaper; over an unfiltered black photo it is #525252 and text-secondary vanishes. 0.68 white keeps the rail's re-pointed inks above the floor on any photo (text-secondary 4.88:1 on #adadad) and still shows a third of the photo through. Dark: equal to glass-tint-rail, because the dark clamp is unchanged."
     },
+    "glass-tint-card": {
+      "light": "rgba(255, 255, 255, 0.3)",
+      "dark": "rgba(45, 45, 48, 0.6)",
+      "$note": "CARDS ARE SEE-THROUGH (2026-12-17, directed: 'allow for the inner cards to be more transparent as well to see the background'). A card, chart card, stat tile or stat row inside the content column takes this fill instead of the opaque panel; tables (`.jrk-table-wrap`, `.jrk-sheet`) stay solid, because their frozen header and first column have to hide the rows sliding under them. A plain fill, NO backdrop-filter: a blur on a card would make it the containing block for every fixed-position menu, combobox and filter panel inside it, the trap the rail already hit. Its ground is the sheet, which is already bounded, and the card only pulls that ground back toward the panel, so validate:skin composites it over both ends of the sheet and holds every page ink, every status ink and every chart slot that clears 3:1 on the base card to it. Light 0.3: a little more of the wallpaper than the sheet lets through elsewhere is lost, and every ink and slot passes. DARK IS LIFTED, NOT DARKENED: rgb 45/45/48 at 0.6 composites over the plain sheet (#141416) to the base card #232326, so a dark card with only the page behind it looks exactly as it did, and 40% of anything brighter (the blooms) shows through."
+    },
+    "glass-tint-card-photo": {
+      "light": "rgba(255, 255, 255, 0.55)",
+      "dark": "rgba(45, 45, 48, 0.35)",
+      "$note": "CARDS OVER A READER'S PHOTO. Light: 0.55 is the CHART floor, not the ink floor. Text would pass at any alpha (the sheet already holds the ground at #d9d9d9 or lighter and the photo re-points are measured there), but four chart slots clear 3:1 on the white card (#007aff 4.02, #af52de 4.13, #ff2d55 3.65, #b27e34 3.54) and #b27e34 needs the ground at #ececec or lighter to keep clearing it; 0.55 puts the card's darkest end at #ededed (3.05:1). So about 7% of the photo shows through a light card against 15% through the sheet. Dark: 0.35, 26% of the clamped photo shows through. The ceiling is the sheet's own lightest end (#313132), where base text-muted is 4.53:1; this tint only ever pulls the ground below that, so muted gains (4.85:1 at the card's lightest end) and every dark chart slot clears 3.8:1."
+    },
+    "glass-tint-card-hover": {
+      "light": "rgba(255, 255, 255, 0.3)",
+      "dark": "rgba(60, 60, 63, 0.6)",
+      "$note": "AN INTERACTIVE CARD'S HOVER. Without it the hover paints the opaque surface-card-hover and a see-through card turns solid under the pointer. Light equals glass-tint-card: the base light hover is a deliberate no-op on the fill and the shadow carries it. Dark composites over the plain sheet to the base hover #2c2c2e, the same lift as before."
+    },
+    "glass-tint-card-hover-photo": {
+      "light": "rgba(255, 255, 255, 0.55)",
+      "dark": "rgba(48, 48, 51, 0.5)",
+      "$note": "AN INTERACTIVE CARD'S HOVER OVER A PHOTO. Light equals glass-tint-card-photo (the shadow carries the hover). Dark cannot lift toward #2c2c2e the way glass-tint-card-hover does: any tint lighter than the sheet's lightest end (#313132) over a bright photo pushes text-muted under 4.5:1, so this stays at rgb 48/48/51, a lift over dark parts of the photo and never above that ceiling."
+    },
     "glass-rim": {
       "light": "inset 1px 1px 0 rgba(255, 255, 255, 0.95), inset -1px -1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.35)",
       "dark": "inset 1px 1px 0 rgba(255, 255, 255, 0.42), inset -1px -1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.08)",
@@ -116,6 +145,89 @@
       "light": "0 0 0 1px var(--jrk-focus-offset), 0 0 0 4.5px rgba(0, 105, 217, 0.3)",
       "dark": "0 0 0 1px var(--jrk-focus-offset), 0 0 0 4.5px rgba(100, 181, 255, 0.4)",
       "$note": "THE RING NEEDS A COLLAR ON GLASS. focus-ring is 2.22:1 on the light darkest composite, so a ring drawn straight onto glass vanishes over dark content. The 1px focus-offset collar fills the outline-offset gap, putting the ring against a known plane: 5.22:1 light, 7.16:1 dark. Industry's two-tone ring, for a different reason. The halo is the base shadow.focus colour, unchanged."
+    }
+  },
+  "variants": {
+    "$note": "THE BASE HUES, WITH THEIR GLASS INKS. Each hue's whole role set comes from tokens.json -> accentVariants (variantAxis.inherit = \"base\"), so a Lucent hue is the Standard hue to the hex and is written down once. What a hue adds here is what the base layer has no name for: the accent stepped for glass, the accent stepped for the photo sheet, and the focus halo. Derived the way the shipped blue was (and the method reproduces blue to one or two units: #001e3f against #001e3d, #aed9ff against #b1daff, #005cbf against #005bbd): glass-accent-text light is the hue's accent-solid scaled down per channel until it clears 4.5:1 on the bar's darkest composite (#858585) and on the rail over a photo (#adadad); dark is the hue's dark accent-text mixed toward white until it clears 4.5:1 on the bar's lightest (#5c5c5d); glass-photo-accent light is accent-solid scaled down until it clears 4.5:1 on the sheet over a black photo (#d9d9d9), and dark IS the hue's dark accent-text (5.9:1 on the sheet's lightest #313132), so dark photo mode changes no ink. validate:skin runs the whole glass block once per hue.",
+    "cerulean": {
+      "vars": {
+        "glass-accent-text": {
+          "light": "#002132",
+          "dark": "#aed9ff"
+        },
+        "glass-photo-accent": {
+          "light": "#00649a",
+          "dark": "#61b6ff"
+        },
+        "glass-focus": {
+          "light": "0 0 0 1px var(--jrk-focus-offset), 0 0 0 4.5px rgba(0, 114, 175, 0.3)",
+          "dark": "0 0 0 1px var(--jrk-focus-offset), 0 0 0 4.5px rgba(97, 182, 255, 0.4)"
+        }
+      }
+    },
+    "indigo": {
+      "vars": {
+        "glass-accent-text": {
+          "light": "#141848",
+          "dark": "#d7cfff"
+        },
+        "glass-photo-accent": {
+          "light": "#3e4be0",
+          "dark": "#b3a4ff"
+        },
+        "glass-focus": {
+          "light": "0 0 0 1px var(--jrk-focus-offset), 0 0 0 4.5px rgba(71, 86, 255, 0.3)",
+          "dark": "0 0 0 1px var(--jrk-focus-offset), 0 0 0 4.5px rgba(179, 164, 255, 0.4)"
+        }
+      }
+    },
+    "violet": {
+      "vars": {
+        "glass-accent-text": {
+          "light": "#27104b",
+          "dark": "#e3caff"
+        },
+        "glass-photo-accent": {
+          "light": "#7631e1",
+          "dark": "#ca9bff"
+        },
+        "glass-focus": {
+          "light": "0 0 0 1px var(--jrk-focus-offset), 0 0 0 4.5px rgba(134, 56, 255, 0.3)",
+          "dark": "0 0 0 1px var(--jrk-focus-offset), 0 0 0 4.5px rgba(202, 155, 255, 0.4)"
+        }
+      }
+    },
+    "purple": {
+      "vars": {
+        "glass-accent-text": {
+          "light": "#380048",
+          "dark": "#f2c5ff"
+        },
+        "glass-photo-accent": {
+          "light": "#9d00c9",
+          "dark": "#e68dff"
+        },
+        "glass-focus": {
+          "light": "0 0 0 1px var(--jrk-focus-offset), 0 0 0 4.5px rgba(179, 0, 229, 0.3)",
+          "dark": "0 0 0 1px var(--jrk-focus-offset), 0 0 0 4.5px rgba(230, 141, 255, 0.4)"
+        }
+      }
+    },
+    "magenta": {
+      "vars": {
+        "glass-accent-text": {
+          "light": "#3d003b",
+          "dark": "#ffc0fa"
+        },
+        "glass-photo-accent": {
+          "light": "#ac00a4",
+          "dark": "#ff80f4"
+        },
+        "glass-focus": {
+          "light": "0 0 0 1px var(--jrk-focus-offset), 0 0 0 4.5px rgba(195, 0, 186, 0.3)",
+          "dark": "0 0 0 1px var(--jrk-focus-offset), 0 0 0 4.5px rgba(255, 128, 244, 0.4)"
+        }
+      }
     }
   }
 }

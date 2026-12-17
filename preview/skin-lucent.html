@@ -91,6 +91,22 @@
     gap: var(--jrk-space-3);
     padding: var(--jrk-space-4);
   }
+  /* The accent hue strip (Lucent takes the base library's six hues through
+     data-accent). Swatches are SAMPLED off the cascade, as on the vitrine page:
+     every hue block is anchored at :root, so a button carrying its own
+     data-accent would inherit the root's accent and paint six copies of it. */
+  .hue { display: flex; gap: 4px; }
+  .hue button {
+    width: 20px; height: 20px; padding: 0; cursor: pointer;
+    border: 1px solid var(--jrk-border-default);
+    border-radius: var(--jrk-radius-full);
+    background: var(--jrk-accent-solid);
+  }
+  .hue button[aria-checked='true'] {
+    outline: 2px solid var(--jrk-text-primary);
+    outline-offset: 2px;
+  }
+  .hue button:focus-visible { box-shadow: var(--jrk-shadow-focus); }
 </style>
 </head>
 <body>
@@ -217,6 +233,7 @@
       </div>
       <span class="jrk-spacer"></span>
       <span class="jrk-status"><span class="jrk-dot jrk-dot--good jrk-dot--pulse" aria-hidden="true"></span><span class="jrk-caption">Synced 4m ago</span></span>
+      <div class="hue" role="radiogroup" aria-label="Accent hue" id="hue"></div>
       <!-- The reader's own background (gallery demo of the photo hook). Saved in
            this browser only; see the script at the foot of the page. -->
       <button class="jrk-btn jrk-btn--ghost jrk-btn--sm" type="button" id="bg-pick">Background…</button>
@@ -728,6 +745,58 @@
 </div>
 
 <script type="module" src="preview.js"></script>
+<script type="module">
+/* The accent hue picker. Blue is the ABSENCE of data-accent, not a value of it,
+   so choosing it removes the attribute: a page that never stamps it cannot
+   change. ?accent=<hue> loads one for a capture. */
+const ACCENTS = ['blue', 'cerulean', 'indigo', 'violet', 'purple', 'magenta'];
+const hue = document.getElementById('hue');
+const root = document.documentElement;
+hue.innerHTML = ACCENTS.map((x) =>
+  '<button type="button" role="radio" aria-checked="false" aria-label="' + x +
+  '" title="' + x + '" data-accent-btn="' + x + '"></button>').join('');
+function sample() {
+  const held = root.dataset.accent;
+  const out = {};
+  for (const x of ACCENTS) {
+    if (x === 'blue') delete root.dataset.accent;
+    else root.dataset.accent = x;
+    out[x] = getComputedStyle(root).getPropertyValue('--jrk-accent-solid').trim();
+  }
+  if (held === undefined) delete root.dataset.accent;
+  else root.dataset.accent = held;
+  for (const b of hue.querySelectorAll('[data-accent-btn]')) b.style.background = out[b.dataset.accentBtn];
+}
+new MutationObserver((recs) => {
+  if (recs.some((r) => r.attributeName !== 'data-accent')) sample();
+}).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-skin'] });
+function applyAccent(x) {
+  if (x && x !== 'blue') root.dataset.accent = x;
+  else delete root.dataset.accent;
+  const u = new URL(location.href);
+  if (x && x !== 'blue') u.searchParams.set('accent', x);
+  else u.searchParams.delete('accent');
+  history.replaceState(null, '', u);
+  hue.querySelectorAll('[data-accent-btn]').forEach((b) => {
+    b.setAttribute('aria-checked', String(b.dataset.accentBtn === (x || 'blue')));
+  });
+}
+hue.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-accent-btn]');
+  if (b) applyAccent(b.dataset.accentBtn);
+});
+hue.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  const cur = ACCENTS.indexOf(root.dataset.accent || 'blue');
+  const next = (cur + (e.key === 'ArrowRight' ? 1 : -1) + ACCENTS.length) % ACCENTS.length;
+  applyAccent(ACCENTS[next]);
+  hue.querySelectorAll('[data-accent-btn]')[next].focus();
+});
+const a0 = new URLSearchParams(location.search).get('accent');
+applyAccent(ACCENTS.includes(a0) ? a0 : 'blue');
+sample();
+</script>
 <script type="module">
 /* Gallery-only switches; see the comment at the stylesheet links. */
 const q = new URLSearchParams(location.search);

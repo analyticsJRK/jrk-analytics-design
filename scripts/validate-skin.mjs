@@ -101,6 +101,7 @@ function baseLayer() {
   };
 }
 const BASE = baseLayer();
+const BASE_TOKENS = JSON.parse(readFileSync(join(root, 'tokens/tokens.json'), 'utf8'));
 
 // ── glass: the composite of a pane over arbitrary content ─────────────────
 const clamp01 = (n) => Math.min(1, Math.max(0, n));
@@ -337,7 +338,12 @@ for (const file of files) {
      against both. This is vitrine's "measure against the extremes, never the
      recorded middle" rule made mechanical, and it is the thing that lets this
      skin be as clear as it is: the band is exactly as wide as the inks allow. */
-  if (src['glass-filter'] !== undefined) {
+  /* The glass block runs once for the skin's own values and again for every hue
+     (see the variant loop), because every ground below is a composite and a hue's
+     glass inks owe all of them. `val` resolves a name the way the cascade does for
+     that hue; `tag` names the hue in every label. */
+  const glass = (val, tag = '') => {
+    const M = (mode) => (tag ? `${tag}/${mode}` : mode);
     console.log('\n-- glass --');
     const css = existsSync(join(root, 'css/skins', `${stamp}.css`)) ? readFileSync(join(root, 'css/skins', `${stamp}.css`), 'utf8') : '';
     const mutedRepointed = css.includes('--jrk-text-muted: var(--jrk-text-secondary)');
@@ -361,43 +367,43 @@ for (const file of files) {
       const bands = {};
       for (const f of ['glass-filter', 'glass-filter-raised']) {
         if (!have(f)) continue;
-        const band = filterBand(v(f, mode));
-        if (band.reset.length) note(`[${mode}] ${f}: ${band.reset.join(', ')} can move a channel anywhere, so the band is reset to [0, 1] after it — put every such function BEFORE the clamp`);
-        note(`[${mode}] ${f} leaves the backdrop in [${band.lo.toFixed(3)}, ${band.hi.toFixed(3)}] per channel`);
+        const band = filterBand(val(f, mode));
+        if (band.reset.length) note(`[${M(mode)}] ${f}: ${band.reset.join(', ')} can move a channel anywhere, so the band is reset to [0, 1] after it — put every such function BEFORE the clamp`);
+        note(`[${M(mode)}] ${f} leaves the backdrop in [${band.lo.toFixed(3)}, ${band.hi.toFixed(3)}] per channel`);
         bands[f] = band;
       }
 
-      const sheenStops = (String(v('glass-sheen', mode) ?? '').match(/rgba?\([^)]*\)/g) ?? []).map(rgba).filter(Boolean);
+      const sheenStops = (String(val('glass-sheen', mode) ?? '').match(/rgba?\([^)]*\)/g) ?? []).map(rgba).filter(Boolean);
       const over = (base, layer) => base.map((c, i) => layer.a * layer.rgb[i] + (1 - layer.a) * c);
 
       for (const [tintName, label, filterName] of [['glass-tint', 'chrome', 'glass-filter'], ['glass-tint-raised', 'overlay', bands['glass-filter-raised'] ? 'glass-filter-raised' : 'glass-filter']]) {
         if (!have(tintName)) continue;
         const band = bands[filterName];
-        const t = rgba(v(tintName, mode));
-        if (!t) { fail(`[${mode}] ${tintName} is not an rgba() colour, so the composite cannot be derived`); continue; }
+        const t = rgba(val(tintName, mode));
+        if (!t) { fail(`[${M(mode)}] ${tintName} is not an rgba() colour, so the composite cannot be derived`); continue; }
         const body = (c) => over([c, c, c], t);
         const withSheen = (rgb) => (sheenStops.length ? sheenStops.map((s) => over(rgb, s)) : [rgb]);
         const darks = withSheen(body(band.lo));
         const lights = withSheen(body(band.hi));
         const darkest = toHex(darks.reduce((a, b) => (luminance(toHex(b)) < luminance(toHex(a)) ? b : a)));
         const lightest = toHex(lights.reduce((a, b) => (luminance(toHex(b)) > luminance(toHex(a)) ? b : a)));
-        note(`[${mode}] ${label} glass composites to ${darkest} .. ${lightest}; ${(100 * (1 - t.a) * (band.hi - band.lo)).toFixed(0)}% of the content's range shows through`);
+        note(`[${M(mode)}] ${label} glass composites to ${darkest} .. ${lightest}; ${(100 * (1 - t.a) * (band.hi - band.lo)).toFixed(0)}% of the content's range shows through`);
         for (const ink of inksFor(label)) {
-          floor(`[${mode}] ${ink} on ${label} glass, darkest end`, v(ink, mode), darkest, TEXT_FLOOR);
-          floor(`[${mode}] ${ink} on ${label} glass, lightest end`, v(ink, mode), lightest, TEXT_FLOOR);
+          floor(`[${M(mode)}] ${ink} on ${label} glass, darkest end`, val(ink, mode), darkest, TEXT_FLOOR);
+          floor(`[${M(mode)}] ${ink} on ${label} glass, lightest end`, val(ink, mode), lightest, TEXT_FLOOR);
         }
 
         /* The lens may only push the ground away from the ink: lighter than the
            darkest composite in light, darker than the lightest in dark. Measured
            against the chrome composite, which is the wider of the two. */
         if (tintName === 'glass-tint') {
-          for (const layer of layers(v('glass-lens', mode) ?? '')) {
+          for (const layer of layers(val('glass-lens', mode) ?? '')) {
             const s = shadow(layer);
             if (!s.inset || !s.colour) continue;
             const L = luminance(toHex(s.colour.rgb));
             const ok = mode === 'light' ? L >= luminance(darkest) : L <= luminance(lightest);
-            const msg = `[${mode}] glass-lens layer "${layer}" ${mode === 'light' ? 'lightens' : 'darkens'} the ground under the ink`;
-            ok ? pass(msg) : fail(`[${mode}] glass-lens layer "${layer}" moves the ground TOWARD the ink — on glass that is a contrast loss no other check sees`);
+            const msg = `[${M(mode)}] glass-lens layer "${layer}" ${mode === 'light' ? 'lightens' : 'darkens'} the ground under the ink`;
+            ok ? pass(msg) : fail(`[${M(mode)}] glass-lens layer "${layer}" moves the ground TOWARD the ink — on glass that is a contrast loss no other check sees`);
           }
         }
       }
@@ -406,21 +412,21 @@ for (const file of files) {
       // pane's own edge. Anything wider reaches toward the glyphs.
       for (const tok of ['glass-rim', 'glass-gloss']) {
         if (!have(tok)) continue;
-        for (const layer of layers(v(tok, mode) ?? '')) {
+        for (const layer of layers(val(tok, mode) ?? '')) {
           const s = shadow(layer);
           const rim = s.inset && s.blur === 0 && Math.abs(s.x) <= 1 && Math.abs(s.y) <= 1 && s.spread <= 1;
-          rim ? pass(`[${mode}] ${tok} "${layer}" is a 1px edge, outside every ink`) : fail(`[${mode}] ${tok} "${layer}" is wider than a 1px inset edge — move it to glass-lens, where its direction is checked`);
+          rim ? pass(`[${M(mode)}] ${tok} "${layer}" is a 1px edge, outside every ink`) : fail(`[${M(mode)}] ${tok} "${layer}" is wider than a 1px inset edge — move it to glass-lens, where its direction is checked`);
         }
       }
 
       // The ring on glass is glass-accent-text (already >= 4.5:1 on both ends
       // above), seated on the focus-offset collar glass-focus must draw.
       if (have('glass-focus')) {
-        const f = String(v('glass-focus', mode));
+        const f = String(val('glass-focus', mode));
         f.includes('var(--jrk-focus-offset)')
-          ? pass(`[${mode}] glass-focus draws the focus-offset collar`)
-          : fail(`[${mode}] glass-focus draws no focus-offset collar, so the ring has no known plane beside it on glass`);
-        floor(`[${mode}] focus ring (glass-accent-text) on its collar`, v('glass-accent-text', mode), v('focus-offset', mode), MARK_FLOOR);
+          ? pass(`[${M(mode)}] glass-focus draws the focus-offset collar`)
+          : fail(`[${M(mode)}] glass-focus draws no focus-offset collar, so the ring has no known plane beside it on glass`);
+        floor(`[${M(mode)}] focus ring (glass-accent-text) on its collar`, val('glass-accent-text', mode), val('focus-offset', mode), MARK_FLOOR);
       }
 
       /* THE AMBIENT is the page behind everything: a wallpaper or a few blooms,
@@ -431,12 +437,12 @@ for (const file of files) {
          Opaque stops land on themselves; a 0.04 bloom barely moves the band.
          lo is the darkest the page can be for dark ink, hi the lightest for
          light ink. */
-      const canvas = rgba(v('surface-canvas', mode));
+      const canvas = rgba(val('surface-canvas', mode));
       const pageInks = ['text-primary', 'text-secondary', 'text-muted', 'accent-text', 'text-link'];
       let page = canvas ? { lo: canvas.rgb, hi: canvas.rgb } : null;
       if (have('glass-ambient') && canvas) {
         let [lo, hi] = [[...canvas.rgb], [...canvas.rgb]];
-        const ambLayers = layers(v('glass-ambient', mode) ?? '');
+        const ambLayers = layers(val('glass-ambient', mode) ?? '');
         for (const layer of [...ambLayers].reverse()) {
           const stops = (layer.match(/rgba?\([^)]*\)|#[0-9a-fA-F]{6}\b/g) ?? []).map(rgba).filter(Boolean);
           const [nlo, nhi] = [[...lo], [...hi]];
@@ -447,7 +453,7 @@ for (const file of files) {
           [lo, hi] = [nlo, nhi];
         }
         page = { lo, hi };
-        note(`[${mode}] glass-ambient: ${ambLayers.length} layer(s) bound the page to ${toHex(lo)} .. ${toHex(hi)} per channel`);
+        note(`[${M(mode)}] glass-ambient: ${ambLayers.length} layer(s) bound the page to ${toHex(lo)} .. ${toHex(hi)} per channel`);
       }
 
       /* BARE PAGE INK. Without a sheet, every page ink sits on the ambient and
@@ -461,12 +467,12 @@ for (const file of files) {
         for (const [end, where] of [[page.lo, 'darkest'], [page.hi, 'lightest']]) {
           const hex = toHex(end);
           for (const ink of pageInks) {
-            const label = `[${mode}] ${ink} on the bare page, ${where} end`;
-            const r = contrast(v(ink, mode), hex);
-            if (!sheet || r >= TEXT_FLOOR) floor(label, v(ink, mode), hex, TEXT_FLOOR);
+            const label = `[${M(mode)}] ${ink} on the bare page, ${where} end`;
+            const r = contrast(val(ink, mode), hex);
+            if (!sheet || r >= TEXT_FLOOR) floor(label, val(ink, mode), hex, TEXT_FLOOR);
             else note(`${label}: ${r.toFixed(2)}:1 — page ink sits on the sheet; only text outside the content column would see this`);
           }
-          if (!sheet) floor(`[${mode}] focus-ring on the bare page, ${where} end`, v('focus-ring', mode), hex, MARK_FLOOR);
+          if (!sheet) floor(`[${M(mode)}] focus-ring on the bare page, ${where} end`, val('focus-ring', mode), hex, MARK_FLOOR);
         }
       }
 
@@ -486,17 +492,59 @@ for (const file of files) {
           [railTint, 'the rail', railRepointed ? ['text-primary', 'text-secondary', 'glass-accent-text'] : pageInks, railRepointed ? 'glass-accent-text' : 'focus-ring'],
         ]) {
           if (!have(tok) || !ground) continue;
-          const t = rgba(v(tok, mode));
-          if (!t) { fail(`[${mode}] ${tok} is not an rgba() colour, so the composite cannot be derived`); continue; }
+          const t = rgba(val(tok, mode));
+          if (!t) { fail(`[${M(mode)}] ${tok} is not an rgba() colour, so the composite cannot be derived`); continue; }
           for (const [end, where] of [[ground.lo, 'darkest'], [ground.hi, 'lightest']]) {
             const hex = toHex(over(end, t));
-            note(`[${mode}] ${label} over ${what}'s ${where} end = ${hex}`);
-            for (const ink of inks) floor(`[${mode}] ${ink} on ${label} over ${what}, ${where} end`, v(ink, mode), hex, TEXT_FLOOR);
-            floor(`[${mode}] ${ring} (focus ring) on ${label} over ${what}, ${where} end`, v(ring, mode), hex, MARK_FLOOR);
+            note(`[${M(mode)}] ${label} over ${what}'s ${where} end = ${hex}`);
+            for (const ink of inks) floor(`[${M(mode)}] ${ink} on ${label} over ${what}, ${where} end`, val(ink, mode), hex, TEXT_FLOOR);
+            floor(`[${M(mode)}] ${ring} (focus ring) on ${label} over ${what}, ${where} end`, val(ring, mode), hex, MARK_FLOOR);
           }
         }
       };
       panes(page, 'the page');
+
+      /* CARDS ON THE SHEET. A see-through card (glass-tint-card, and its hover) is
+         a second plain fill laid over the sheet, so its ground is the sheet's two
+         composites with the card on top. It owes every ink the sheet owes plus the
+         status inks, the focus ring as a mark, and one thing no other pane here
+         carries: CHART MARKS. A slot that clears 3:1 on the base card must still
+         clear it on the card's composite, or a chart drawn in a card loses a mark
+         it had (the same rule the chart check below applies to a skin's panel).
+         The stylesheet must paint the token on a card, or this measures nothing. */
+      const statusInks = ['good', 'warning', 'serious', 'critical', 'neutral'].map((k) => `status-${k}-text`).filter((t) => val(t, mode));
+      const slots = BASE_TOKENS.chart.categorical.slots;
+      const baseCard = BASE_TOKENS.$meta.surfaces[mode];
+      const cards = (ground, what, inks, pairs) => {
+        if (!ground || !sheet) return;
+        const sheetT = rgba(val('glass-tint-page', mode));
+        for (const [tok, label] of pairs) {
+          if (!have(tok)) continue;
+          const t = rgba(val(tok, mode));
+          if (!t) { fail(`[${M(mode)}] ${tok} is not an rgba() colour, so the composite cannot be derived`); continue; }
+          for (const [end, where] of [[ground.lo, 'darkest'], [ground.hi, 'lightest']]) {
+            const hex = toHex(over(over(end, sheetT), t));
+            note(`[${M(mode)}] ${label} over the sheet over ${what}'s ${where} end = ${hex}`);
+            for (const ink of inks) floor(`[${M(mode)}] ${ink} on ${label} over ${what}, ${where} end`, val(ink, mode), hex, TEXT_FLOOR);
+            floor(`[${M(mode)}] focus-ring (focus ring) on ${label} over ${what}, ${where} end`, val('focus-ring', mode), hex, MARK_FLOOR);
+            const kept = slots.filter((sl) => contrast(sl[mode], baseCard) >= MARK_FLOOR);
+            const lost = kept.filter((sl) => contrast(sl[mode], hex) < MARK_FLOOR);
+            checks++;
+            if (lost.length) {
+              failures++;
+              console.error(`  FAIL  [${M(mode)}] chart slots lose the ${MARK_FLOOR}:1 mark floor on ${label} over ${what}, ${where} end (${hex}): ${lost.map((sl) => `slot ${sl.slot} ${r2(contrast(sl[mode], hex))}`).join(', ')}`);
+            } else {
+              const worst = kept.length ? Math.min(...kept.map((sl) => contrast(sl[mode], hex))) : null;
+              console.log(`  ok    [${M(mode)}] every chart slot that clears ${MARK_FLOOR}:1 on the base card clears it on ${label} over ${what}, ${where} end${worst ? ` (worst ${r2(worst)}:1)` : ''}`);
+            }
+          }
+        }
+      };
+      const painted = (tok, photo) => new RegExp(`${photo ? `data-backdrop=['"]photo['"]` : ''}[^{}]*\\.jrk-card[^{}]*\\{[^{}]*var\\(--jrk-${tok}\\)`).test(css);
+      for (const [tok, photo] of [['glass-tint-card', false], ['glass-tint-card-hover', false], ['glass-tint-card-photo', true], ['glass-tint-card-hover-photo', true]]) {
+        if (have(tok) && !painted(tok, photo)) fail(`${tok} is declared but no rule paints it on a card${photo ? ' under data-backdrop="photo"' : ''}`);
+      }
+      cards(page, 'the page', [...pageInks, ...statusInks], [['glass-tint-card', 'a card'], ['glass-tint-card-hover', 'a hovered card']]);
 
       /* A READER'S OWN PHOTO. Any image at all can be behind the sheet and the
          rail, so its colour is BOUNDED by the filter the stylesheet runs it
@@ -507,15 +555,15 @@ for (const file of files) {
          filter, or every figure here describes a photo nobody sees. */
       if (have('glass-photo-filter')) {
         if (!css.includes('var(--jrk-glass-photo-filter)')) fail('glass-photo-filter is declared but the stylesheet never applies it, so a photo would reach the sheet and the rail unbounded');
-        const band = filterBand(v('glass-photo-filter', mode));
-        if (band.reset.length) note(`[${mode}] glass-photo-filter: ${band.reset.join(', ')} can move a channel anywhere, so the band is reset to [0, 1] after it — put every such function BEFORE the clamp`);
+        const band = filterBand(val('glass-photo-filter', mode));
+        if (band.reset.length) note(`[${M(mode)}] glass-photo-filter: ${band.reset.join(', ')} can move a channel anywhere, so the band is reset to [0, 1] after it — put every such function BEFORE the clamp`);
         const photo = { lo: [band.lo, band.lo, band.lo], hi: [band.hi, band.hi, band.hi] };
-        note(`[${mode}] glass-photo-filter holds any photo in [${band.lo.toFixed(3)}, ${band.hi.toFixed(3)}] per channel; ${(100 * (band.hi - band.lo)).toFixed(0)}% of its range survives`);
+        note(`[${M(mode)}] glass-photo-filter holds any photo in [${band.lo.toFixed(3)}, ${band.hi.toFixed(3)}] per channel; ${(100 * (band.hi - band.lo)).toFixed(0)}% of its range survives`);
         if (sheet) for (const [end, where] of [[photo.lo, 'darkest'], [photo.hi, 'lightest']]) {
           const hex = toHex(end);
           for (const ink of pageInks) {
-            const r = contrast(v(ink, mode), hex);
-            if (r < TEXT_FLOOR) note(`[${mode}] ${ink} on a bare photo, ${where} end: ${r.toFixed(2)}:1 — only text outside the content column would see this`);
+            const r = contrast(val(ink, mode), hex);
+            if (r < TEXT_FLOOR) note(`[${M(mode)}] ${ink} on a bare photo, ${where} end: ${r.toFixed(2)}:1 — only text outside the content column would see this`);
           }
         }
 
@@ -548,18 +596,20 @@ for (const file of files) {
             else if (mode === 'light') fail(`${tok} is declared but the content column never re-points --jrk-${t} to it under data-backdrop="photo"`);
           }
           // Dark keeps its clamp, so its photo tokens are meant to BE the base values.
-          const base = v(targets[0], mode);
-          const own = v(tok, mode);
-          if (String(own).toLowerCase() !== String(base).toLowerCase()) note(`[${mode}] ${tok} (${own}) differs from base ${targets[0]} (${base}), so photo mode changes that ink in ${mode}`);
+          const base = val(targets[0], mode);
+          const own = val(tok, mode);
+          if (String(own).toLowerCase() !== String(base).toLowerCase()) note(`[${M(mode)}] ${tok} (${own}) differs from base ${targets[0]} (${base}), so photo mode changes that ink in ${mode}`);
         }
-        const statusInks = ['good', 'warning', 'serious', 'critical', 'neutral'].map((k) => `status-${k}-text`).filter((t) => v(t, mode));
         const photoSheetInks = [...new Set([...pageInks, ...statusInks].map((ink) => repoint[ink] ?? ink))];
         const railPhoto = have('glass-tint-rail-photo') && /data-backdrop=['"]photo['"][^{}]*\.jrk-sidebar[^{}]*\{[^{}]*var\(--jrk-glass-tint-rail-photo\)/.test(css);
         if (have('glass-tint-rail-photo') && !railPhoto) fail('glass-tint-rail-photo is declared but no rule paints it on .jrk-sidebar under data-backdrop="photo"');
         panes(photo, 'a photo', { sheetInks: photoSheetInks, railTint: railPhoto ? 'glass-tint-rail-photo' : 'glass-tint-rail' });
+        cards(photo, 'a photo', photoSheetInks, [['glass-tint-card-photo', 'a card'], ['glass-tint-card-hover-photo', 'a hovered card']]);
       }
     }
-  }
+  };
+  if (src['glass-filter'] !== undefined) glass(v);
+
 
   // ---- the chart palette carries over, or it does not
   const T = JSON.parse(readFileSync(join(root, 'tokens/tokens.json'), 'utf8'));
@@ -596,11 +646,29 @@ for (const file of files) {
   for (const [vName, V] of Object.entries(S.variants ?? {})) {
     if (vName.startsWith('$')) continue;
     console.log(`\n-- data-${axis.attr}="${vName}" --`);
+    /* A skin whose axis inherits the base hues takes each hue's role set from
+       tokens.json -> accentVariants, exactly as the build does, so its own `vars`
+       only add to it. Those roles are the BASE layer's and `npm run validate`
+       gates them against the base surfaces, which are this skin's surfaces too:
+       re-running the palette checks here would re-litigate the base derivation
+       under rules written for skins that restate their palette (the same reason
+       an inherited palette skips the block above). What such a hue owes THIS
+       file is the glass, which no other gate sees: the whole glass block runs
+       again with the hue's values. */
+    const inheritsHues = axis.inherit === 'base';
+    const baseHue = inheritsHues ? (BASE_TOKENS.accentVariants?.variants?.[vName]?.vars ?? null) : null;
+    if (inheritsHues && !baseHue) { fail(`[${vName}] inherits the base hues but tokens.json has no accent variant "${vName}"`); continue; }
+    const vars = { ...(baseHue ?? {}), ...(V.vars ?? {}) };
     const vv = (name, mode) => {
-      const e = V.vars?.[name];
+      const e = vars[name];
       if (e === undefined) return v(name, mode);
       return typeof e === 'string' ? e : e[mode];
     };
+    if (inheritsHues) {
+      note(`[${vName}] the hue's roles are the base layer's (gated by npm run validate); measuring its glass`);
+      if (src['glass-filter'] !== undefined) glass(vv, vName);
+      continue;
+    }
 
     for (const mode of MODES) {
       const panel = v('surface-default', mode);

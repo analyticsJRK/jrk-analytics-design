@@ -211,6 +211,61 @@
   }
 }
 
+/* ── cards on the sheet: see-through ─────────────────────────────────────────
+   2026-12-17, directed: "allow for the inner cards to be more transparent as well
+   to see the background". A card, chart card, stat tile or stat row on the sheet
+   takes glass-tint-card instead of the opaque panel, and glass-tint-card-photo
+   while a reader's photo is set. validate:skin composites each over both ends of
+   the sheet and holds every page ink, every status ink and every chart slot that
+   clears 3:1 on the base card to the result; the light photo tint is set by the
+   chart slots, not by the text.
+
+   THREE THINGS STAY SOLID, each for a reason:
+   - Tables (`.jrk-table-wrap`, `.jrk-sheet`): the frozen header and first column
+     paint the panel so the rows scrolling under them stay hidden, and a see-through
+     body under a solid frozen column reads as a fault. A table in a card is a solid
+     table on a see-through card.
+   - The tinted, flush and frosted variants, which bring their own fill.
+   - A document view, which keeps its white plane.
+
+   NO BACKDROP-FILTER, deliberately: a blur on the card would make it the containing
+   block for every fixed-position menu, combobox and filter panel inside it, which
+   is the trap the rail already hit. The fill alone is safe because its ground (the
+   sheet) is already bounded.
+
+   LOW SPECIFICITY ON PURPOSE. The context sits in :where() and the modifiers it
+   skips in :where(:not()), so these land at 0-1-0, the base card's own weight,
+   and win by order alone. An app rule that fills one of its own tiles at the same
+   weight and later in the cascade still wins, so a severity-coloured tile keeps
+   its colour. The split stat row's tiles are 0-2-0 in base and are matched at
+   0-2-0 here; the tiles inside an unsplit row stay `background: none` (0-3-0). */
+:where(:root[data-skin='lucent'] .jrk-content:not(.jrk-content--document))
+  :is(.jrk-card, .jrk-chart-card, .jrk-stat, .jrk-stat-row):where(:not(.jrk-card--tinted, .jrk-card--flush, .jrk-card--frosted, .jrk-stat--tinted, .jrk-stat-row--tinted, .jrk-stat-row--split)),
+:where(:root[data-skin='lucent'] .jrk-content:not(.jrk-content--document))
+  .jrk-stat-row--split > .jrk-stat:where(:not(.jrk-stat--tinted)) {
+  background-color: var(--jrk-glass-tint-card);
+}
+
+:where(:root[data-skin='lucent'][data-backdrop='photo'] .jrk-content:not(.jrk-content--document))
+  :is(.jrk-card, .jrk-chart-card, .jrk-stat, .jrk-stat-row):where(:not(.jrk-card--tinted, .jrk-card--flush, .jrk-card--frosted, .jrk-stat--tinted, .jrk-stat-row--tinted, .jrk-stat-row--split)),
+:where(:root[data-skin='lucent'][data-backdrop='photo'] .jrk-content:not(.jrk-content--document))
+  .jrk-stat-row--split > .jrk-stat:where(:not(.jrk-stat--tinted)) {
+  background-color: var(--jrk-glass-tint-card-photo);
+}
+
+/* An interactive card's hover and keyboard focus. Base paints the opaque
+   surface-card-hover there, which would turn a see-through card solid under the
+   pointer. 0-2-0, the base rule's own weight. */
+:where(:root[data-skin='lucent'] .jrk-content:not(.jrk-content--document))
+  .jrk-card--interactive:is(:hover, :focus-visible) {
+  background-color: var(--jrk-glass-tint-card-hover);
+}
+
+:where(:root[data-skin='lucent'][data-backdrop='photo'] .jrk-content:not(.jrk-content--document))
+  .jrk-card--interactive:is(:hover, :focus-visible) {
+  background-color: var(--jrk-glass-tint-card-hover-photo);
+}
+
 /* ── the topbar: a glass capsule ──────────────────────────────────────────────
    THE ONE SURFACE CONTENT REALLY SCROLLS UNDER, which is why it is the one the
    whole skin is built around — shell.css says the same about base's vibrancy.

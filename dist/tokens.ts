@@ -412,7 +412,38 @@ export const SKIN_LAYERS: Readonly<Record<SkinName, SkinLayer>> = {
     stamp: 'lucent',
     label: 'Lucent',
     font: null,
-    axis: null
+    axis: {
+      attr: 'accent',
+      label: 'Accent hue',
+      default: 'blue',
+      values: [
+        {
+          value: 'blue',
+          label: 'Blue'
+        },
+        {
+          value: 'cerulean',
+          label: 'Cerulean'
+        },
+        {
+          value: 'indigo',
+          label: 'Indigo'
+        },
+        {
+          value: 'violet',
+          label: 'Violet'
+        },
+        {
+          value: 'purple',
+          label: 'Purple'
+        },
+        {
+          value: 'magenta',
+          label: 'Magenta'
+        }
+      ],
+      restrictions: []
+    }
   },
   midgard: {
     skin: 'midgard',
