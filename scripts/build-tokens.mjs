@@ -412,12 +412,35 @@ for (const file of skinFiles) {
   }
   const vAttr = axis?.attr ?? 'hazard';
   const skinOwn = new Set(Object.keys(S.skinOnly ?? {}).filter((k) => !isMeta(k)).map((k) => `--${PREFIX}-${k}`));
+
+  /* A SKIN THAT KEEPS THE BASE PALETTE CAN KEEP THE BASE HUES. `inherit: "base"`
+     on the axis takes each hue's whole role set from tokens.json -> accentVariants,
+     so the hue is the base hue to the hex and is written down once; the skin's own
+     `vars` add only what the base layer has no name for (lucent's glass inks) and
+     win where they overlap. Its axis must then be the base axis exactly — same
+     attribute, same default, same hues — or a picker would offer a hue the base
+     layer never derived, or miss one it did. */
+  const inherits = axis?.inherit === 'base';
+  if (axis?.inherit !== undefined && !inherits) throw new Error(`tokens/skins/${file}: variantAxis.inherit "${axis.inherit}" is not a thing; the only value is "base"`);
+  if (inherits) {
+    if (!AV) throw new Error(`tokens/skins/${file}: variantAxis.inherit is "base" but tokens.json declares no accentVariants`);
+    const mine = Object.keys(S.variants ?? {}).filter((k) => !isMeta(k)).sort().join(',');
+    const theirs = Object.keys(AV.variants ?? {}).filter((k) => !isMeta(k)).sort().join(',');
+    if (mine !== theirs || axis.attr !== AV.variantAxis.attr || axis.default !== AV.variantAxis.default) {
+      throw new Error(
+        `tokens/skins/${file}: inherits the base hues, so its axis must be the base axis exactly — ` +
+        `data-${AV.variantAxis.attr}, default ${AV.variantAxis.default}, hues ${theirs}; it declares ` +
+        `data-${axis.attr}, default ${axis.default}, hues ${mine}`
+      );
+    }
+  }
   const variants = [];
   for (const [vName, V] of Object.entries(S.variants ?? {})) {
     if (isMeta(vName)) continue;
     if (!/^[a-z][a-z0-9-]*$/.test(vName)) throw new Error(`tokens/skins/${file}: variant "${vName}" is not a plain lowercase ident`);
     const vEntries = [];
-    for (const [k, v] of Object.entries(V.vars ?? {})) {
+    const vVars = inherits ? { ...AV.variants[vName].vars, ...(V.vars ?? {}) } : (V.vars ?? {});
+    for (const [k, v] of Object.entries(vVars)) {
       if (isMeta(k)) continue;
       const name = `--${PREFIX}-${k}`;
       if (!baseNames.has(name) && !skinOwn.has(name)) {

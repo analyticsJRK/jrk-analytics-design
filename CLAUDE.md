@@ -1733,6 +1733,20 @@ exempt from the ink budget ONLY because they are unblurred 1px insets — the ga
 fails anything wider — and `glass-lens` must move the ground AWAY from the ink
 (pale glow in light, dark falloff in dark), also gated.
 
+**HUES AND SEE-THROUGH CARDS, 2026-12-17 (directed).**
+- **Hues are base's six (`data-accent`)**, through `variantAxis.inherit: "base"`: the
+  build takes each hue's role set from `accentVariants` and adds the skin's variant
+  `vars` (the three glass inks only). The build refuses an inheriting axis whose
+  names or attr differ from base's. `validate:skin` runs the whole glass block once
+  per hue and skips the palette / CVD checks for them (base's `validate` owns those).
+- **Cards on `.jrk-content` take `glass-tint-card`**, tables and sheets stay solid,
+  and cards take NO backdrop-filter (fixed menus inside a card would anchor to it).
+  The gate composites sheet + card tint at both ends of each ground and holds page
+  inks, status inks, the focus ring and every chart slot that clears 3:1 on the base
+  card. Light over a photo is pinned at 0.55 by slot 8 (`#b27e34` needs `#ececec`).
+  Dark over the plain page composites to the base card exactly, so it looks unchanged
+  until a photo is set.
+
 **THREE THINGS THE FIRST BUILD GOT WRONG, all invisible to the gates.** (1)
 **Glazing the rail** — `backdrop-filter` makes it the containing block for the
 fixed nav flyouts; moving the filter to a `::before` then blurred the WHOLE PAGE
