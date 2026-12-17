@@ -1662,7 +1662,7 @@ left little of what did scroll under it. Five changes, every one gated:
   `.jrk-topbar` ONLY; the gate measures it there and FAILS if the token is declared
   without the re-point. Overlays keep base secondary under `glass-filter-raised`
   (16px) and a denser tint (34% / 21%).
-- **`glass-ambient`: two soft blooms on the body**, fixed, under everything;
+- **`glass-ambient`: two soft blooms on the body** (light superseded below), fixed, under everything;
   `.jrk-app` goes transparent. The gate stacks each bloom's strongest stop over the
   canvas and holds every page ink to it: light has no room (`text-muted` 4.52:1 on
   `#eef2fa`), which is why the light blooms are a whisper.
@@ -1674,6 +1674,25 @@ left little of what did scroll under it. Five changes, every one gated:
   1px insets, so still exempt from the ink budget.
 - **`--masthead` floats too**, with base's three masthead measurements restated
   plus the gap (`space-2`).
+
+**A WALLPAPER IN LIGHT, 2026-12-17, directed ("a good background for the light
+theme so they can see the liquid glass effect"). THE FIX MOVED THE INK, NOT THE
+FLOOR.** The blooms could never be more than a whisper, because page ink pins a
+bare light page near L 0.88 and they already touched it. So:
+- **Light `glass-ambient` is an opaque pastel wallpaper** (sky, lilac, rose,
+  periwinkle). Nothing may sit on it bare: `text-muted` is 2.50:1 at its darkest
+  corner. Dark keeps its blooms.
+- **`.jrk-content` is a frosted SHEET** (`glass-tint-page`, 0.84 white light /
+  0.6 smoked dark, no filter), so every page ink sits on it at BASE values, no
+  re-point. The fill applies at every width; the float, corners and rim are
+  desktop only. `.jrk-content--document` keeps its white plane.
+- **The rail re-points like glass** and drops to 0.32 white in light.
+- **The gate bounds the ambient per channel** (each stop at its own alpha, bottom
+  layer to top), not by stacking the strongest stops, so it is sound for an opaque
+  wallpaper too. The sheet and rail are measured over both ends. With a sheet, a
+  bare-page figure that fails is a NOTE: it is what text a consumer leaves OUTSIDE
+  `.jrk-content` would see. **That is the consumer's cost**: on the site, anything
+  above or beside the content column that carries ink needs a plane.
 
 **ON GLASS, FOUR VARIABLES ARE RE-POINTED:** `text-muted` → `text-secondary`
 (muted is 2.16:1 on the dark end), `accent-text` / `text-link` / `focus-ring` →

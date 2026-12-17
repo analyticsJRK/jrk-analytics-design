@@ -2,8 +2,9 @@
  *
  * Liquid glass: the chrome floats over the content as clear, glossy panes — a
  * capsule topbar the page scrolls UNDER, glass menus, popovers, dialogs and
- * toasts, a floating see-through rail, two soft colour blooms on the page for the
- * glass to pick up at rest — and the content itself stays solid.
+ * toasts, a floating see-through rail, a wallpaper (light) or two soft blooms
+ * (dark) for the glass to pick up at rest, the content column as a frosted sheet
+ * over it — and the tiles themselves stay solid.
  *
  * The colour half is tokens/skins/lucent.json, generated into
  * dist/jrk-skin-lucent.css. This file holds NOT ONE colour value: every tint,
@@ -38,11 +39,14 @@
  *
  * GLASS OVER A FLAT PAGE IS THE FLAT PAGE. That was this skin's first failure on
  * a real screen: at rest, with nothing scrolled under it, the bar read as a white
- * band and the rail as a card. glass-ambient paints two soft blooms on the body,
- * under everything, so every pane has colour to refract before the page moves.
+ * band and the rail as a card. glass-ambient paints the body, under everything,
+ * so every pane has colour to refract before the page moves. In light even the
+ * blooms were not enough (page ink pins a bare light page near white), so light
+ * paints a real wallpaper and the content column becomes a frosted sheet that
+ * every page ink sits on instead.
  *
  * THE MATERIAL IS THESE TOKENS AND ONE ORDER:
- *   background-color  glass-tint / -raised / -rail      the body of the pane
+ *   background-color  glass-tint / -raised / -rail / -page   the pane's body
  *   background-image  glass-sheen                       the gloss, top-lit
  *   backdrop-filter   glass-filter / -raised            blur + saturate + THE BOUND
  *   box-shadow        glass-rim, glass-lens, glass-drop edge, thickness, float
@@ -73,8 +77,15 @@
    the clearest glass in the skin (see glass-tint), and base secondary would
    need a band half as wide. An overlay keeps base secondary, because its tint is
    denser and a menu's hierarchy is worth more there than a bar's caption is.
-   muted follows, since it is re-pointed to secondary on the same element. */
+   muted follows, since it is re-pointed to secondary on the same element.
+
+   THE RAIL RE-POINTS TOO (2026-12-17). It is not filtered, but it is clear glass
+   over a colourful wallpaper, and base text-muted would need it nearly white. With
+   secondary as the weakest ink it can be a third white and still clear 4.5:1 over
+   the wallpaper's darkest corner (validate:skin measures it). In dark the
+   re-points only ever lighten ink on a dark rail, so nothing there loses. */
 :root[data-skin='lucent'] .jrk-topbar,
+:root[data-skin='lucent'] .jrk-sidebar,
 :root[data-skin='lucent'] .jrk-menu,
 :root[data-skin='lucent'] .jrk-hovercard,
 :root[data-skin='lucent'] .jrk-modal,
@@ -92,16 +103,15 @@
   --jrk-text-secondary: var(--jrk-glass-text-secondary);
 }
 
-/* ── the page: two blooms for the glass to refract ────────────────────────────
+/* ── the page: a wallpaper for the glass to refract ───────────────────────────
    On the BODY, which is the root background (html paints none), with fixed
-   attachment: the blooms stay put while the page scrolls, so the glass over them
-   changes only where content passes. `.jrk-app` paints the canvas over the body
-   in base, so it goes transparent here and the canvas colour comes from the body
-   underneath — the same colour, now with the blooms in it.
+   attachment: it stays put while the page scrolls, so the glass over it changes
+   only where content passes. `.jrk-app` paints the canvas over the body in base,
+   so it goes transparent here.
 
-   The blooms sit under PAGE INK (titles, descriptions, captions outside a tile),
-   so validate:skin stacks the strongest stop of each over surface-canvas and
-   holds every page ink to that composite. Tiles are opaque and never see them. */
+   LIGHT IS AN OPAQUE PASTEL WALLPAPER and DARK is two soft blooms (see
+   glass-ambient). No light page ink can sit on the wallpaper, so the content
+   column is a frosted SHEET below, and every page ink sits on that instead. */
 :root[data-skin='lucent'] body {
   background-image: var(--jrk-glass-ambient);
   background-attachment: fixed;
@@ -109,6 +119,38 @@
 
 :root[data-skin='lucent'] .jrk-app {
   background-color: transparent;
+}
+
+/* ── the sheet: the content column, frosted ──────────────────────────────────
+   `.jrk-content` takes glass-tint-page, a plain translucent fill with no
+   backdrop-filter — the same material as the rail, for the same reason: only the
+   FIXED wallpaper is ever behind it, so its ground is known and a blur would buy
+   nothing. validate:skin composites the tint over both ends of the wallpaper's
+   band and holds every BASE ink to both, so nothing on the sheet re-points and a
+   page reads exactly as it did on the canvas: a breadcrumb, a page title, a field
+   label, a caption beside a section heading.
+
+   THIS IS WHAT MAKES THE WALLPAPER SAFE, so the fill applies at EVERY width.
+   Only the geometry — the float, the corners, the rim — is desktop: under 720px
+   the sheet is the whole page, full bleed, as the bar is.
+
+   Its edges line up with the floating bar's (space-4 either side) and its foot
+   with the rail's (space-3), so the three panes share one set of gutters and the
+   wallpaper shows evenly round all of them.
+
+   A DOCUMENT VIEW KEEPS ITS WHITE PLANE: `.jrk-content--document` is a full-bleed
+   report on the card fill, which base paints at 0-1-0 and the tint would
+   override. It is excluded from the fill and still floats. */
+:root[data-skin='lucent'] .jrk-content:not(.jrk-content--document) {
+  background-color: var(--jrk-glass-tint-page);
+}
+
+@media (min-width: 721px) {
+  :root[data-skin='lucent'] .jrk-content {
+    margin: var(--jrk-space-3) var(--jrk-space-4) var(--jrk-space-3);
+    border-radius: var(--jrk-radius-2xl);
+    box-shadow: var(--jrk-glass-rim), var(--jrk-glass-drop);
+  }
 }
 
 /* ── the topbar: a glass capsule ──────────────────────────────────────────────
@@ -217,11 +259,11 @@
 
 /* ── the rail: a see-through pane with NO backdrop-filter ─────────────────────
    It floats — inset, rounded, rimmed, lensed, dropped — on glass-tint-rail, a
-   plain translucent fill, so the page's blooms show through it. It takes no
-   backdrop-filter, and either reason below would be enough:
+   plain translucent fill, so the wallpaper (or the blooms) shows through it.
+   It takes no backdrop-filter, and either reason below would be enough:
 
    1. NOTHING SCROLLS BEHIND IT. The rail sits BESIDE the content, so all its
-      backdrop ever holds is the page and its blooms — already soft, so a blur
+      backdrop ever holds is the page's wallpaper — already soft, so a blur
       changes nothing anyone could see.
    2. A FILTER BREAKS THINGS. backdrop-filter on the rail makes it the
       CONTAINING BLOCK for its position: fixed descendants, and the nav flyouts
@@ -232,8 +274,9 @@
       blurs the WHOLE PAGE. The first build of this skin did both, in that order.
 
    Because nothing but the page is ever behind it, the rail's ground is known:
-   the tint over the canvas, or over the strongest stacked bloom. validate:skin
-   measures every BASE ink against both, so the rail re-points nothing.
+   the tint over both ends of the wallpaper's (or the blooms') band. validate:skin
+   measures every rail ink against both — with the glass re-points above, which
+   is what lets it be a third white over a colourful wallpaper.
 
    PEEKED it goes opaque: the panel then lays over the page's content, which is
    arbitrary, and a fill with no filter has no bound over arbitrary content.
@@ -429,7 +472,8 @@
     backdrop-filter: none;
   }
 
-  :root[data-skin='lucent'] .jrk-sidebar {
+  :root[data-skin='lucent'] .jrk-sidebar,
+  :root[data-skin='lucent'] .jrk-content:not(.jrk-content--document) {
     background-color: var(--jrk-surface-default);
   }
 }
@@ -437,7 +481,8 @@
 /* ── print ───────────────────────────────────────────────────────────────────
    Glass is screen furniture. On paper there is nothing behind a pane to blur,
    and a floating sticky capsule would print once, over the first page's content.
-   Every pane goes opaque, the blooms go, and the bar goes back into the flow. */
+   Every pane goes opaque, the wallpaper goes, and the bar and the sheet go back
+   into the flow. */
 @media print {
   :root[data-skin='lucent'] body {
     background-image: none;
@@ -457,5 +502,12 @@
   :root[data-skin='lucent'] .jrk-topbar.jrk-topbar--masthead {
     position: static;
     margin: 0;
+  }
+
+  :root[data-skin='lucent'] .jrk-content {
+    background-color: transparent;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 }
