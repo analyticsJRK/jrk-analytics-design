@@ -1708,6 +1708,23 @@ Reset are the consumer's; `preview/skin-lucent.html` shrinks to 2560px JPEG and
 keeps it in localStorage (≈1.4 MB for a 2400px photo), which is synchronous, so
 the next load has no flash of the wallpaper.
 
+**FULL COLOUR IN LIGHT, SAME DAY, directed ("revert it so the background is more
+visible").** The faded print was the clamp, and the clamp was there only because
+sheet text-muted needs the ground at `#f2f2f2` or lighter. Light
+`glass-photo-filter` is `none` now, and the INK moves instead, the glass rule
+again: under `data-backdrop="photo"` the content column re-points `text-muted`,
+`accent-text` / `text-link` and `status-good-text` to `glass-photo-muted` /
+`-accent` / `-good` (one shade deeper; they clear 4.5:1 on `#d9d9d9`, the sheet
+over black), and the rail takes `glass-tint-rail-photo` (0.68 white). Two things
+to keep: **the accent is a deeper blue (`#005bbd`), not `glass-accent-text`**,
+which is a near-black navy that stops reading as a link on a page; and **every
+status ink is now measured on the photo sheet**, because over a photo they are as
+exposed as page ink (`good` was the one that failed). Dark keeps its clamp, and its
+`glass-photo-*` values ARE the base values, so dark re-points nothing;
+`validate:skin` notes it if they part, and fails a declared `glass-photo-*` token
+the content column never re-points. Cost: in light, while a photo is set, grey and
+blue text on the content column is one shade deeper, cards included.
+
 **ON GLASS, FOUR VARIABLES ARE RE-POINTED:** `text-muted` → `text-secondary`
 (muted is 2.16:1 on the dark end), `accent-text` / `text-link` / `focus-ring` →
 `glass-accent-text` (the anchor is 2.22:1 there), and `shadow-focus` →

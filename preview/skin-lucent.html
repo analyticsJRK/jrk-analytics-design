@@ -747,8 +747,9 @@ if (open) setTimeout(() => document.querySelector(`[aria-controls="${open}"]`)?.
    css/skins/lucent.css. Everything stays in THIS BROWSER: the image is shrunk to
    at most 2560px on its long edge, re-encoded as a JPEG and kept in localStorage
    as a data: URL, so it is there synchronously on the next load (no flash of the
-   wallpaper) and never leaves the machine. The skin's glass-photo-filter is what
-   makes any image safe; this script only stores and applies it.
+   wallpaper) and never leaves the machine. The skin makes any image safe (light
+   re-points the sheet's inks, dark clamps the photo); this script only stores
+   and applies it.
      ?photo=<absolute url>   use that image for this load only, for a capture */
 const KEY = "jrk-lucent-photo";
 const root = document.documentElement;
