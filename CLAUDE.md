@@ -1682,7 +1682,7 @@ bare light page near L 0.88 and they already touched it. So:
 - **Light `glass-ambient` is an opaque pastel wallpaper** (sky, lilac, rose,
   periwinkle). Nothing may sit on it bare: `text-muted` is 2.50:1 at its darkest
   corner. Dark keeps its blooms.
-- **`.jrk-content` is a frosted SHEET** (`glass-tint-page`, 0.84 white light /
+- **`.jrk-content` is a frosted SHEET** (`glass-tint-page`, 0.85 white light /
   0.6 smoked dark, no filter), so every page ink sits on it at BASE values, no
   re-point. The fill applies at every width; the float, corners and rim are
   desktop only. `.jrk-content--document` keeps its white plane.
@@ -1693,6 +1693,20 @@ bare light page near L 0.88 and they already touched it. So:
   bare-page figure that fails is a NOTE: it is what text a consumer leaves OUTSIDE
   `.jrk-content` would see. **That is the consumer's cost**: on the site, anything
   above or beside the content column that carries ink needs a plane.
+
+**A READER'S OWN PHOTO, 2026-12-17, directed ("enable users to upload their own
+background", saved in the browser only).** Stamp `data-backdrop="photo"` and set
+`--jrk-lucent-photo` (absolute or `data:` url) on the root; the photo replaces the
+wallpaper on a fixed `body::before`. **ANY IMAGE IS SAFE ONLY BECAUSE OF
+`glass-photo-filter`**: the sheet and the rail have no filter, so the photo is
+clamped first (light [0.667, 1], the wallpaper's own pale band; dark [0, 0.36]) and
+`validate:skin` measures both panes over both ends of that band. The bar and the
+overlays need nothing: their backdrop-filter bounds anything. What it costs: a
+third of the photo's range survives, so it reads as a faded print. 0.84 → 0.85 on
+the sheet came with it (0.84 missed a black photo by 0.01). Upload, storage and
+Reset are the consumer's; `preview/skin-lucent.html` shrinks to 2560px JPEG and
+keeps it in localStorage (≈1.4 MB for a 2400px photo), which is synchronous, so
+the next load has no flash of the wallpaper.
 
 **ON GLASS, FOUR VARIABLES ARE RE-POINTED:** `text-muted` → `text-secondary`
 (muted is 2.16:1 on the dark end), `accent-text` / `text-link` / `focus-ring` →

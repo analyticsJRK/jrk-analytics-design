@@ -51,6 +51,7 @@
  *   backdrop-filter   glass-filter / -raised            blur + saturate + THE BOUND
  *   box-shadow        glass-rim, glass-lens, glass-drop edge, thickness, float
  *   body background   glass-ambient                     what the glass shows at rest
+ *   body::before      a reader's photo + glass-photo-filter   the same, bounded
  * validate:skin parses all of them and measures every glass ink against both
  * ends of the composite they produce. Change one and the gate re-derives the
  * rest; it does not trust the figures written in the token notes.
@@ -119,6 +120,41 @@
 
 :root[data-skin='lucent'] .jrk-app {
   background-color: transparent;
+}
+
+/* ── the reader's own photo ───────────────────────────────────────────────────
+   A consumer can put any image behind the glass in place of the wallpaper: stamp
+   `data-backdrop="photo"` on the root and set --jrk-lucent-photo to an absolute
+   url() or a data: URL (a relative url() inside a custom property may resolve
+   against this stylesheet rather than the page).
+
+     <html data-skin="lucent" data-backdrop="photo"
+           style="--jrk-lucent-photo: url('data:image/jpeg;base64,…')">
+
+   ANY IMAGE IS SAFE, AND glass-photo-filter IS WHY. The sheet and the rail are
+   translucent with no filter of their own, and their inks were measured over the
+   built-in wallpaper. A photo can be anything — a black night sky, a white
+   beach — so it is run through glass-photo-filter first, which holds every
+   channel in a band both panes' inks clear: in light the same pale band the
+   wallpaper itself sits in, in dark a dim one. validate:skin parses the filter
+   and measures the sheet and the rail over both ends. The bar and the overlays
+   need nothing: their own backdrop-filter already bounds whatever is behind them.
+
+   ON A FIXED ::before, because a filter on the body would filter the whole page.
+   The canvas is painted under the image, so a transparent PNG lands inside the
+   band too. No attribute, no layer: a page that never stamps it pays nothing. */
+:root[data-skin='lucent'][data-backdrop='photo'] body {
+  background-image: none;
+}
+
+:root[data-skin='lucent'][data-backdrop='photo'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--jrk-lucent-photo, none) center / cover no-repeat, var(--jrk-surface-canvas);
+  filter: var(--jrk-glass-photo-filter);
 }
 
 /* ── the sheet: the content column, frosted ──────────────────────────────────
@@ -486,6 +522,10 @@
 @media print {
   :root[data-skin='lucent'] body {
     background-image: none;
+  }
+
+  :root[data-skin='lucent'] body::before {
+    display: none;
   }
 
   :root[data-skin='lucent'] .jrk-topbar,

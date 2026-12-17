@@ -480,19 +480,45 @@ for (const file of files) {
         return !!m && /\.jrk-sidebar\b/.test(m[1]);
       })();
       if (mode === 'light' && railRepointed) note('the rail takes the glass re-points, so it is measured on glass inks');
-      for (const [tok, label, inks, ring] of [
-        ['glass-tint-page', 'the sheet', pageInks, 'focus-ring'],
-        ['glass-tint-rail', 'the rail', railRepointed ? ['text-primary', 'text-secondary', 'glass-accent-text'] : pageInks, railRepointed ? 'glass-accent-text' : 'focus-ring'],
-      ]) {
-        if (!have(tok) || !page) continue;
-        const t = rgba(v(tok, mode));
-        if (!t) { fail(`[${mode}] ${tok} is not an rgba() colour, so the composite cannot be derived`); continue; }
-        for (const [end, where] of [[page.lo, 'darkest'], [page.hi, 'lightest']]) {
-          const hex = toHex(over(end, t));
-          note(`[${mode}] ${label} over the page's ${where} end = ${hex}`);
-          for (const ink of inks) floor(`[${mode}] ${ink} on ${label}, ${where} end`, v(ink, mode), hex, TEXT_FLOOR);
-          floor(`[${mode}] ${ring} (focus ring) on ${label}, ${where} end`, v(ring, mode), hex, MARK_FLOOR);
+      const panes = (ground, what) => {
+        for (const [tok, label, inks, ring] of [
+          ['glass-tint-page', 'the sheet', pageInks, 'focus-ring'],
+          ['glass-tint-rail', 'the rail', railRepointed ? ['text-primary', 'text-secondary', 'glass-accent-text'] : pageInks, railRepointed ? 'glass-accent-text' : 'focus-ring'],
+        ]) {
+          if (!have(tok) || !ground) continue;
+          const t = rgba(v(tok, mode));
+          if (!t) { fail(`[${mode}] ${tok} is not an rgba() colour, so the composite cannot be derived`); continue; }
+          for (const [end, where] of [[ground.lo, 'darkest'], [ground.hi, 'lightest']]) {
+            const hex = toHex(over(end, t));
+            note(`[${mode}] ${label} over ${what}'s ${where} end = ${hex}`);
+            for (const ink of inks) floor(`[${mode}] ${ink} on ${label} over ${what}, ${where} end`, v(ink, mode), hex, TEXT_FLOOR);
+            floor(`[${mode}] ${ring} (focus ring) on ${label} over ${what}, ${where} end`, v(ring, mode), hex, MARK_FLOOR);
+          }
         }
+      };
+      panes(page, 'the page');
+
+      /* A READER'S OWN PHOTO. Any image at all can be behind the sheet and the
+         rail, so its colour is BOUNDED by the filter the stylesheet runs it
+         through, exactly as the bar bounds content: glass-photo-filter is parsed
+         into a per-channel band starting from [0, 1], and the sheet and the rail
+         are measured over both ends of it with the same inks as over the
+         built-in page. The stylesheet must actually run the photo through that
+         filter, or every figure here describes a photo nobody sees. */
+      if (have('glass-photo-filter')) {
+        if (!css.includes('var(--jrk-glass-photo-filter)')) fail('glass-photo-filter is declared but the stylesheet never applies it, so a photo would reach the sheet and the rail unbounded');
+        const band = filterBand(v('glass-photo-filter', mode));
+        if (band.reset.length) note(`[${mode}] glass-photo-filter: ${band.reset.join(', ')} can move a channel anywhere, so the band is reset to [0, 1] after it — put every such function BEFORE the clamp`);
+        const photo = { lo: [band.lo, band.lo, band.lo], hi: [band.hi, band.hi, band.hi] };
+        note(`[${mode}] glass-photo-filter holds any photo in [${band.lo.toFixed(3)}, ${band.hi.toFixed(3)}] per channel; ${(100 * (band.hi - band.lo)).toFixed(0)}% of its range survives`);
+        if (sheet) for (const [end, where] of [[photo.lo, 'darkest'], [photo.hi, 'lightest']]) {
+          const hex = toHex(end);
+          for (const ink of pageInks) {
+            const r = contrast(v(ink, mode), hex);
+            if (r < TEXT_FLOOR) note(`[${mode}] ${ink} on a bare photo, ${where} end: ${r.toFixed(2)}:1 — only text outside the content column would see this`);
+          }
+        }
+        panes(photo, 'a photo');
       }
     }
   }
