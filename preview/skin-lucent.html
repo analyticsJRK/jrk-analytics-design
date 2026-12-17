@@ -13,7 +13,9 @@
      watch the tiles go under the capsule.
        ?skin=off     the same page unskinned, for comparison
        ?scroll=480   content pulled up under the bar, for a headless capture
-       ?open=fly-perf  open a rail flyout, to see an overlay -->
+       ?open=fly-perf  open a rail flyout, to see an overlay
+       ?photo=<url>  an absolute image url as the reader's background, this load
+                     only (the topbar's Background… button keeps one in the browser) -->
 <link rel="stylesheet" href="../dist/jrk-skin-lucent.css">
 <link rel="stylesheet" href="../css/skins/lucent.css">
 <link rel="stylesheet" href="preview.css">
@@ -215,6 +217,11 @@
       </div>
       <span class="jrk-spacer"></span>
       <span class="jrk-status"><span class="jrk-dot jrk-dot--good jrk-dot--pulse" aria-hidden="true"></span><span class="jrk-caption">Synced 4m ago</span></span>
+      <!-- The reader's own background (gallery demo of the photo hook). Saved in
+           this browser only; see the script at the foot of the page. -->
+      <button class="jrk-btn jrk-btn--ghost jrk-btn--sm" type="button" id="bg-pick">Background…</button>
+      <button class="jrk-btn jrk-btn--ghost jrk-btn--sm" type="button" id="bg-reset" hidden>Reset background</button>
+      <input type="file" id="bg-file" accept="image/*" hidden>
       <button class="jrk-btn jrk-btn--ghost jrk-btn--icon jrk-btn--sm" aria-label="Notifications">
         <svg class="jrk-icon" viewBox="0 0 16 16" aria-hidden="true" data-icon="bell"></svg>
       </button>
@@ -734,6 +741,69 @@ if (y) document.querySelector(".jrk-content").style.marginTop = `-${y}px`;
 /* ?open=fly-perf opens a rail flyout on load, so a capture can show an overlay. */
 const open = q.get("open");
 if (open) setTimeout(() => document.querySelector(`[aria-controls="${open}"]`)?.click(), 300);
+</script>
+<script type="module">
+/* THE READER'S OWN BACKGROUND — one way a consumer can drive the photo hook in
+   css/skins/lucent.css. Everything stays in THIS BROWSER: the image is shrunk to
+   at most 2560px on its long edge, re-encoded as a JPEG and kept in localStorage
+   as a data: URL, so it is there synchronously on the next load (no flash of the
+   wallpaper) and never leaves the machine. The skin's glass-photo-filter is what
+   makes any image safe; this script only stores and applies it.
+     ?photo=<absolute url>   use that image for this load only, for a capture */
+const KEY = "jrk-lucent-photo";
+const root = document.documentElement;
+const pick = document.getElementById("bg-pick");
+const reset = document.getElementById("bg-reset");
+const file = document.getElementById("bg-file");
+
+function apply(url) {
+  if (url) {
+    root.style.setProperty("--jrk-lucent-photo", `url("${url}")`);
+    root.dataset.backdrop = "photo";
+  } else {
+    root.style.removeProperty("--jrk-lucent-photo");
+    delete root.dataset.backdrop;
+  }
+  reset.hidden = !url;
+}
+
+/* Long edge capped, then the quality stepped down until the data: URL fits a
+   budget well inside localStorage's ~5 MB per origin. */
+async function shrink(blob) {
+  const img = await createImageBitmap(blob);
+  for (const [edge, quality] of [[2560, 0.85], [2048, 0.8], [1600, 0.75], [1280, 0.7]]) {
+    const k = Math.min(1, edge / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * k);
+    c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const url = c.toDataURL("image/jpeg", quality);
+    if (url.length < 2_500_000) return url;
+  }
+  throw new Error("That image is too large to keep in the browser.");
+}
+
+pick.addEventListener("click", () => file.click());
+file.addEventListener("change", async () => {
+  const f = file.files?.[0];
+  file.value = "";
+  if (!f) return;
+  try {
+    const url = await shrink(f);
+    try { localStorage.setItem(KEY, url); } catch { /* full or private mode: still show it for this visit */ }
+    apply(url);
+  } catch (e) {
+    alert(e.message || "That file could not be read as an image.");
+  }
+});
+reset.addEventListener("click", () => {
+  try { localStorage.removeItem(KEY); } catch {}
+  apply(null);
+});
+
+let stored = null;
+try { stored = localStorage.getItem(KEY); } catch {}
+apply(new URLSearchParams(location.search).get("photo") || stored);
 </script>
 <script type="module">
 const $ = (id) => document.getElementById(id);

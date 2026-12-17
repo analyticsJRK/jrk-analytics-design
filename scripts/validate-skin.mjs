@@ -423,42 +423,102 @@ for (const file of files) {
         floor(`[${mode}] focus ring (glass-accent-text) on its collar`, v('glass-accent-text', mode), v('focus-offset', mode), MARK_FLOOR);
       }
 
-      /* THE AMBIENT sits under page ink — titles, descriptions, captions outside
-         a tile — so it is a ground, and it hides its colour in a gradient string.
-         Worst case: the strongest stop of EVERY layer stacked over the canvas, as
-         if all the blooms overlapped at full strength. A bloom only ever adds
-         its own colour, so for dark ink that is the darkest the page gets and for
-         light ink the lightest. Every page ink owes it 4.5:1, the ring 3:1. */
+      /* THE AMBIENT is the page behind everything: a wallpaper or a few blooms,
+         its colour hidden in a gradient string. It is BOUNDED, not recorded:
+         starting from the canvas, each layer bottom to top can only pull a
+         channel toward one of its stops, by at most that stop's alpha, so the
+         band [lo, hi] per channel holds every pixel the gradients can paint.
+         Opaque stops land on themselves; a 0.04 bloom barely moves the band.
+         lo is the darkest the page can be for dark ink, hi the lightest for
+         light ink. */
       const canvas = rgba(v('surface-canvas', mode));
-      let pageWorst = canvas ? canvas.rgb : null;
+      const pageInks = ['text-primary', 'text-secondary', 'text-muted', 'accent-text', 'text-link'];
+      let page = canvas ? { lo: canvas.rgb, hi: canvas.rgb } : null;
       if (have('glass-ambient') && canvas) {
-        const blooms = layers(v('glass-ambient', mode) ?? '').map((layer) =>
-          (layer.match(/rgba?\([^)]*\)/g) ?? []).map(rgba).filter(Boolean).reduce((a, b) => (b.a > a.a ? b : a), { rgb: [0, 0, 0], a: 0 }));
-        pageWorst = [...blooms].reverse().reduce((base, l) => over(base, l), canvas.rgb);
-        const hex = toHex(pageWorst);
-        note(`[${mode}] glass-ambient: ${blooms.length} bloom(s), stacked at full strength over surface-canvas = ${hex}`);
-        for (const ink of ['text-primary', 'text-secondary', 'text-muted', 'accent-text', 'text-link']) {
-          floor(`[${mode}] ${ink} on the page under every bloom`, v(ink, mode), hex, TEXT_FLOOR);
+        let [lo, hi] = [[...canvas.rgb], [...canvas.rgb]];
+        const ambLayers = layers(v('glass-ambient', mode) ?? '');
+        for (const layer of [...ambLayers].reverse()) {
+          const stops = (layer.match(/rgba?\([^)]*\)|#[0-9a-fA-F]{6}\b/g) ?? []).map(rgba).filter(Boolean);
+          const [nlo, nhi] = [[...lo], [...hi]];
+          for (const st of stops) for (let i = 0; i < 3; i++) {
+            nlo[i] = Math.min(nlo[i], st.a * st.rgb[i] + (1 - st.a) * lo[i]);
+            nhi[i] = Math.max(nhi[i], st.a * st.rgb[i] + (1 - st.a) * hi[i]);
+          }
+          [lo, hi] = [nlo, nhi];
         }
-        floor(`[${mode}] focus-ring on the page under every bloom`, v('focus-ring', mode), hex, MARK_FLOOR);
+        page = { lo, hi };
+        note(`[${mode}] glass-ambient: ${ambLayers.length} layer(s) bound the page to ${toHex(lo)} .. ${toHex(hi)} per channel`);
       }
 
-      /* THE RAIL: a plain translucent fill over a KNOWN ground (the page and its
-         blooms, never content), so it is two composites rather than a band, and
-         it re-points nothing — every base ink owes both. */
-      if (have('glass-tint-rail') && canvas) {
-        const t = rgba(v('glass-tint-rail', mode));
-        if (!t) fail(`[${mode}] glass-tint-rail is not an rgba() colour, so the composite cannot be derived`);
-        else {
-          for (const [ground, where] of [[canvas.rgb, 'the bare canvas'], [pageWorst, 'every bloom']]) {
-            const hex = toHex(over(ground, t));
-            note(`[${mode}] rail over ${where} = ${hex}`);
-            for (const ink of ['text-primary', 'text-secondary', 'text-muted', 'accent-text', 'text-link']) {
-              floor(`[${mode}] ${ink} on the rail over ${where}`, v(ink, mode), hex, TEXT_FLOOR);
-            }
-            floor(`[${mode}] focus-ring on the rail over ${where}`, v('focus-ring', mode), hex, MARK_FLOOR);
+      /* BARE PAGE INK. Without a sheet, every page ink sits on the ambient and
+         owes both ends. With one (glass-tint-page, painted on the content column)
+         the ink sits on the SHEET instead, measured next, so a bare figure that
+         holds is still reported as a pass and one that does not is reported as
+         what it costs: text a consumer leaves outside the content column. */
+      const sheet = have('glass-tint-page') && css.includes('var(--jrk-glass-tint-page)');
+      if (have('glass-tint-page') && !sheet) fail('glass-tint-page is declared but the stylesheet never paints it, so page ink would sit on the bare ambient');
+      if (page && have('glass-ambient')) {
+        for (const [end, where] of [[page.lo, 'darkest'], [page.hi, 'lightest']]) {
+          const hex = toHex(end);
+          for (const ink of pageInks) {
+            const label = `[${mode}] ${ink} on the bare page, ${where} end`;
+            const r = contrast(v(ink, mode), hex);
+            if (!sheet || r >= TEXT_FLOOR) floor(label, v(ink, mode), hex, TEXT_FLOOR);
+            else note(`${label}: ${r.toFixed(2)}:1 — page ink sits on the sheet; only text outside the content column would see this`);
+          }
+          if (!sheet) floor(`[${mode}] focus-ring on the bare page, ${where} end`, v('focus-ring', mode), hex, MARK_FLOOR);
+        }
+      }
+
+      /* THE SHEET and THE RAIL: plain translucent fills over a KNOWN ground (the
+         fixed page, never content), so each is two composites rather than a
+         band. The sheet re-points nothing — every base ink owes both ends. The
+         rail owes the glass inks if the stylesheet re-points it like glass,
+         base inks otherwise. */
+      const railRepointed = (() => {
+        const m = css.match(/([^{}]*)\{[^{}]*--jrk-text-muted:\s*var\(--jrk-text-secondary\)[^{}]*\}/);
+        return !!m && /\.jrk-sidebar\b/.test(m[1]);
+      })();
+      if (mode === 'light' && railRepointed) note('the rail takes the glass re-points, so it is measured on glass inks');
+      const panes = (ground, what) => {
+        for (const [tok, label, inks, ring] of [
+          ['glass-tint-page', 'the sheet', pageInks, 'focus-ring'],
+          ['glass-tint-rail', 'the rail', railRepointed ? ['text-primary', 'text-secondary', 'glass-accent-text'] : pageInks, railRepointed ? 'glass-accent-text' : 'focus-ring'],
+        ]) {
+          if (!have(tok) || !ground) continue;
+          const t = rgba(v(tok, mode));
+          if (!t) { fail(`[${mode}] ${tok} is not an rgba() colour, so the composite cannot be derived`); continue; }
+          for (const [end, where] of [[ground.lo, 'darkest'], [ground.hi, 'lightest']]) {
+            const hex = toHex(over(end, t));
+            note(`[${mode}] ${label} over ${what}'s ${where} end = ${hex}`);
+            for (const ink of inks) floor(`[${mode}] ${ink} on ${label} over ${what}, ${where} end`, v(ink, mode), hex, TEXT_FLOOR);
+            floor(`[${mode}] ${ring} (focus ring) on ${label} over ${what}, ${where} end`, v(ring, mode), hex, MARK_FLOOR);
           }
         }
+      };
+      panes(page, 'the page');
+
+      /* A READER'S OWN PHOTO. Any image at all can be behind the sheet and the
+         rail, so its colour is BOUNDED by the filter the stylesheet runs it
+         through, exactly as the bar bounds content: glass-photo-filter is parsed
+         into a per-channel band starting from [0, 1], and the sheet and the rail
+         are measured over both ends of it with the same inks as over the
+         built-in page. The stylesheet must actually run the photo through that
+         filter, or every figure here describes a photo nobody sees. */
+      if (have('glass-photo-filter')) {
+        if (!css.includes('var(--jrk-glass-photo-filter)')) fail('glass-photo-filter is declared but the stylesheet never applies it, so a photo would reach the sheet and the rail unbounded');
+        const band = filterBand(v('glass-photo-filter', mode));
+        if (band.reset.length) note(`[${mode}] glass-photo-filter: ${band.reset.join(', ')} can move a channel anywhere, so the band is reset to [0, 1] after it — put every such function BEFORE the clamp`);
+        const photo = { lo: [band.lo, band.lo, band.lo], hi: [band.hi, band.hi, band.hi] };
+        note(`[${mode}] glass-photo-filter holds any photo in [${band.lo.toFixed(3)}, ${band.hi.toFixed(3)}] per channel; ${(100 * (band.hi - band.lo)).toFixed(0)}% of its range survives`);
+        if (sheet) for (const [end, where] of [[photo.lo, 'darkest'], [photo.hi, 'lightest']]) {
+          const hex = toHex(end);
+          for (const ink of pageInks) {
+            const r = contrast(v(ink, mode), hex);
+            if (r < TEXT_FLOOR) note(`[${mode}] ${ink} on a bare photo, ${where} end: ${r.toFixed(2)}:1 — only text outside the content column would see this`);
+          }
+        }
+        panes(photo, 'a photo');
       }
     }
   }
